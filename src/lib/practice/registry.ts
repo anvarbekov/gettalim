@@ -12,7 +12,12 @@ export type PracticeId =
   | "fishing"
   | "qismlar"
   | "excel"
-  | "klaviatura";
+  | "klaviatura"
+  | "internet"
+  | "parol"
+  | "fayllar"
+  | "mantiq"
+  | "olchov";
 
 export type PracticeStatus = "ready" | "planned";
 
@@ -34,9 +39,86 @@ export interface PracticeDef {
    * bo'lib ko'rinadi — bola o'z o'sishini ro'yxatdanoq ko'radi.
    */
   recordKey?: string;
+  /** Ro'yxatda «Yangi» belgisi bilan ko'rinadi. */
+  yangi?: boolean;
 }
 
 export const PRACTICES: PracticeDef[] = [
+  {
+    id: "internet",
+    slug: "internet",
+    recordKey: "gettalim.mashq.mashq-internet",
+    nomi: "Internet sayohati",
+    shior: "Sahifa sizgacha qanday yetib keladi",
+    tavsif:
+      "3D shaharchada paket yo'lga chiqadi: router, provayder, DNS, server va qaytish. Har qadam tushuntiriladi, keyin bosqichlarni tartiblaysiz.",
+    ikonka: "🌐",
+    rang: "#1f6fd0",
+    grades: "5–11",
+    minutes: "10–15",
+    status: "ready",
+    yangi: true,
+  },
+  {
+    id: "parol",
+    slug: "parol",
+    recordKey: "gettalim.mashq.mashq-parol",
+    nomi: "Parol qal'asi",
+    shior: "Kuchli parol — baland qal'a",
+    tavsif:
+      "Parol yozing — 3D qal'a minoralari ko'tariladi va buzish vaqti ko'rinadi. Topshiriqlar va «Qaysi biri kuchliroq?» bellashuvi.",
+    ikonka: "🏰",
+    rang: "#7a3fd0",
+    grades: "4–11",
+    minutes: "10–15",
+    status: "ready",
+    yangi: true,
+  },
+  {
+    id: "fayllar",
+    slug: "fayllar",
+    recordKey: "gettalim.mashq.mashq-fayllar",
+    nomi: "Fayl saralash",
+    shior: ".mp4, .pdf, .zip — qaysi papkaga?",
+    tavsif:
+      "Uchib kelayotgan fayllarni vaqt tugaguncha to'g'ri 3D papkaga tashlang. Ketma-ket to'g'ri javob — ochko ko'paytiruvchi.",
+    ikonka: "🗂️",
+    rang: "#e07a1f",
+    grades: "3–9",
+    minutes: "5–10",
+    status: "ready",
+    yangi: true,
+  },
+  {
+    id: "mantiq",
+    slug: "mantiq",
+    recordKey: "gettalim.mashq.mashq-mantiq",
+    nomi: "Mantiqiy elementlar",
+    shior: "VA, YOKI, EMAS, XOR",
+    tavsif:
+      "3D kalitlarni bosing — simlar yonadi, chiroq yonadi. Haqiqat jadvali va hayotiy misollar, keyin 10 ta jumboq.",
+    ikonka: "💡",
+    rang: "#0f9b8e",
+    grades: "7–11",
+    minutes: "15–20",
+    status: "ready",
+    yangi: true,
+  },
+  {
+    id: "olchov",
+    slug: "olchov",
+    recordKey: "gettalim.mashq.mashq-olchov",
+    nomi: "Bit va baytlar",
+    shior: "Bit → Bayt → KB → MB → GB → TB",
+    tavsif:
+      "Birliklar 3D zinapoyasi va kundalik misollar: harf, qo'shiq, film. Keyin «Qaysi biri katta?» tezkor o'yini.",
+    ikonka: "📦",
+    rang: "#d2402f",
+    grades: "5–9",
+    minutes: "10–15",
+    status: "ready",
+    yangi: true,
+  },
   {
     id: "algoritm",
     slug: "algoritm",

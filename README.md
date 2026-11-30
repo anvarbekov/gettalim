@@ -1865,3 +1865,21 @@ Supabase → SQL Editor → `supabase/migration-17-vazifa-fayllar.sql` → **Run
 https://getmotions.netlify.app/ — tepadagi menyu, Mashqlar, o'quvchi kabineti,
 o'qituvchi paneli va «Mening ishlarim»da. GetMotion havolasi ishlarda alohida
 binafsha karta bo'lib ko'rinadi.
+
+## Bosqich 19: 3D mashqlar — IT savodxonlik
+
+Beshta yangi interaktiv mashq (Mashqlar bo'limida «✨ Yangi · 3D» belgisi bilan).
+Hammasi faqat CSS 3D bilan ishlaydi — og'ir kutubxona yo'q, har sahifa 5–7 kB.
+
+| Mashq | Manzil | Nima bor |
+|---|---|---|
+| 🌐 Internet sayohati | `/mashq/internet` | 3D shaharchada paket yo'li (9 qadam, avto rejim) · bosqichlarni tartiblash |
+| 🏰 Parol qal'asi | `/mashq/parol` | Parol kuchi → 3D qal'a balandligi, buzish vaqti · 6 topshiriq · «Qaysi kuchliroq?» |
+| 🗂️ Fayl saralash | `/mashq/fayllar` | 60 soniyalik o'yin, 3D papkalar, ×5 kombo, «rasm.jpg.exe» tuzog'i · aylanadigan kartalar |
+| 💡 Mantiqiy elementlar | `/mashq/mantiq` | VA/YOKI/EMAS/XOR laboratoriyasi, 3D kalitlar, haqiqat jadvali · 12 jumboq |
+| 📦 Bit va baytlar | `/mashq/olchov` | Birliklar 3D zinapoyasi, o'tkazgich · 8 bit = 1 harf · «Qaysi katta?» |
+
+Har birida:
+- **Test** (`/mashq/<nom>/test`) — 10–12 savol, javobdan keyin tushuntirish, rekord kartada ko'rinadi;
+- **Musobaqa** — savollar paketi sifatida arqon tortish, poyga, savol yomg'iri va uy vazifasida ishlaydi
+  (Savollar bazasida «Informatika va AT» bo'limida).

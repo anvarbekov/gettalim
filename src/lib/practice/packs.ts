@@ -1,5 +1,10 @@
 import { EXCEL_ITEMS } from "@/lib/practice/quiz/excel";
 import { FISHING_ITEMS } from "@/lib/practice/quiz/fishing";
+import { FAYL_ITEMS } from "@/lib/practice/quiz/fayllar";
+import { INTERNET_ITEMS } from "@/lib/practice/quiz/internet";
+import { MANTIQ_ITEMS } from "@/lib/practice/quiz/mantiq";
+import { OLCHOV_ITEMS } from "@/lib/practice/quiz/olchov";
+import { PAROL_ITEMS } from "@/lib/practice/quiz/parol";
 import { PARTS_ITEMS } from "@/lib/practice/quiz/parts";
 import type { PracticeItem } from "@/lib/practice/quiz/types";
 import { toBase } from "@/lib/practice/sanoq/data";
@@ -126,4 +131,24 @@ export const PRACTICE_PACKS: Pack[] = [
     builtin: true,
     questions: NUMBER_QUESTIONS,
   },
+  ...(
+    [
+      ["mashq-internet", "Internet qanday ishlaydi", "🌐", "#1f6fd0", "Router, provayder, DNS, server, paketlar va HTTPS.", INTERNET_ITEMS, "internet"],
+      ["mashq-parol", "Parol xavfsizligi", "🏰", "#7a3fd0", "Kuchli parol, parol-ibora, 2FA va fishingdan himoya.", PAROL_ITEMS, "parol"],
+      ["mashq-fayllar", "Fayl turlari", "🗂️", "#e07a1f", "Kengaytmalar: rasm, video, audio, hujjat, arxiv, dastur.", FAYL_ITEMS, "fayl"],
+      ["mashq-mantiq", "Mantiqiy elementlar", "💡", "#0f9b8e", "VA, YOKI, EMAS, XOR va haqiqat jadvali.", MANTIQ_ITEMS, "mantiq"],
+      ["mashq-olchov", "Axborot o'lchov birliklari", "📦", "#d2402f", "Bit, bayt, KB, MB, GB, TB va ular orasida o'tkazish.", OLCHOV_ITEMS, "olchov"],
+    ] as const
+  ).map(
+    ([id, title, icon, color, description, items, prefix]): Pack => ({
+      id,
+      title,
+      subject: "Informatika va AT",
+      icon,
+      color,
+      description,
+      builtin: true,
+      questions: items.map((item) => toQuestion(item, prefix)),
+    }),
+  ),
 ];

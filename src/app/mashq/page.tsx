@@ -58,7 +58,7 @@ export default function MashqPage() {
                   className="relative flex h-28 items-center justify-center overflow-hidden"
                   style={{ background: `linear-gradient(135deg, ${item.rang}1f, ${item.rang}06)` }}
                 >
-                  <span className="text-6xl opacity-90">{item.ikonka}</span>
+                  <span className={cn("text-6xl opacity-90", item.yangi && "fx-float")}>{item.ikonka}</span>
 
                   <span
                     className="absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white"
@@ -66,6 +66,12 @@ export default function MashqPage() {
                   >
                     <GraduationCap className="h-3 w-3" /> {item.grades}
                   </span>
+
+                  {item.yangi ? (
+                    <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow">
+                      ✨ Yangi · 3D
+                    </span>
+                  ) : null}
 
                   {!ready ? (
                     <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">

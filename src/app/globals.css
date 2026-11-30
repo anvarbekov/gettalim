@@ -156,3 +156,100 @@
 @media (prefers-reduced-motion: reduce) {
   .bg-spot { animation: none; }
 }
+
+/* =====================================================================
+   3D mashqlar — faqat transform va opacity (videokartada arzon)
+   ===================================================================== */
+.fx-plane {
+  transform: rotateX(var(--tx)) rotateZ(var(--tz));
+  transition: transform 0.35s ease-out;
+}
+
+.fx-box-face {
+  transition: background-color 0.3s, transform 0.5s ease-out, top 0.5s ease-out, left 0.5s ease-out,
+    width 0.5s ease-out, height 0.5s ease-out;
+}
+@keyframes fx-bob {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+.fx-bob { animation: fx-bob 2.8s ease-in-out infinite; }
+
+@keyframes fx-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.fx-enter { animation: fx-enter 0.35s ease-out both; }
+
+@keyframes fx-medal {
+  0% { transform: scale(0.2) rotateY(-180deg); opacity: 0; }
+  60% { transform: scale(1.15) rotateY(20deg); opacity: 1; }
+  100% { transform: scale(1) rotateY(0); }
+}
+.fx-medal { animation: fx-medal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1.2) both; }
+
+@keyframes fx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.fx-float { animation: fx-float 3s ease-in-out infinite; }
+
+@keyframes fx-pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.fx-pulse-ring { animation: fx-pulse-ring 1.4s ease-out infinite; }
+
+@keyframes fx-dash { to { stroke-dashoffset: -24; } }
+.fx-dash { animation: fx-dash 0.8s linear infinite; }
+
+@keyframes fx-flip-in {
+  0% { transform: perspective(700px) rotateX(-75deg) translateY(-30px) scale(0.8); opacity: 0; }
+  70% { transform: perspective(700px) rotateX(10deg) translateY(2px) scale(1.03); opacity: 1; }
+  100% { transform: perspective(700px) rotateX(0) translateY(0) scale(1); opacity: 1; }
+}
+.fx-flip-in { animation: fx-flip-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes fx-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-2deg); }
+  40% { transform: translateX(7px) rotate(2deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.fx-shake { animation: fx-shake 0.45s ease-in-out; }
+
+@keyframes fx-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.fx-pop { animation: fx-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.3) both; }
+
+@keyframes fx-rise {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-46px) scale(1.1); opacity: 0; }
+}
+.fx-rise { animation: fx-rise 0.9s ease-out forwards; }
+
+/* 3D aylanadigan karta */
+.fx-card { perspective: 900px; }
+.fx-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fx-card.is-flipped .fx-card-inner { transform: rotateY(180deg); }
+.fx-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.fx-card-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-bob, .fx-float, .fx-pulse-ring, .fx-dash { animation: none; }
+  .fx-plane { transition: none; }
+}
