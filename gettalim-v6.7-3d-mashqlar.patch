@@ -1,0 +1,4280 @@
+From 318103dee786d2963bdfe1143741ef2be2ca481c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 09:04:07 +0500
+Subject: [PATCH] v6.7: 3D IT savodxonlik mashqlari
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Beshta yangi interaktiv mashq (faqat CSS 3D, og'ir kutubxonasiz):
+- Internet sayohati: 3D shaharchada paket yo'li + tartiblash o'yini
+- Parol qal'asi: parol kuchi bo'yicha ko'tariladigan qal'a, topshiriqlar, bellashuv
+- Fayl saralash: 60 soniyalik o'yin, 3D papkalar, kombo, tushuntirish kartalari
+- Mantiqiy elementlar: VA/YOKI/EMAS/XOR laboratoriyasi va 12 jumboq
+- Bit va baytlar: birliklar zinapoyasi, 8 bit laboratoriyasi, «Qaysi katta?»
+
+Har biriga test sahifasi va sinf musobaqasi uchun savollar paketi.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KUyXgNW4TQfmR2NjQZNfgZ
+---
+ README.md                                    |  18 +
+ package.json                                 |   2 +-
+ src/app/globals.css                          |  97 ++++
+ src/app/mashq/fayllar/page.tsx               | 446 ++++++++++++++++
+ src/app/mashq/fayllar/test/page.tsx          |  17 +
+ src/app/mashq/internet/page.tsx              | 471 +++++++++++++++++
+ src/app/mashq/internet/test/page.tsx         |  17 +
+ src/app/mashq/mantiq/page.tsx                | 497 ++++++++++++++++++
+ src/app/mashq/mantiq/test/page.tsx           |  17 +
+ src/app/mashq/olchov/page.tsx                | 454 +++++++++++++++++
+ src/app/mashq/olchov/test/page.tsx           |  17 +
+ src/app/mashq/page.tsx                       |   8 +-
+ src/app/mashq/parol/page.tsx                 | 509 +++++++++++++++++++
+ src/app/mashq/parol/test/page.tsx            |  17 +
+ src/components/practice/fx/PracticeShell.tsx | 165 ++++++
+ src/components/practice/fx/Scene3D.tsx       | 231 +++++++++
+ src/lib/practice/fayllar.ts                  | 136 +++++
+ src/lib/practice/olchov.ts                   |  79 +++
+ src/lib/practice/packs.ts                    |  25 +
+ src/lib/practice/parol.ts                    | 123 +++++
+ src/lib/practice/quiz/fayllar.ts             | 103 ++++
+ src/lib/practice/quiz/internet.ts            | 150 ++++++
+ src/lib/practice/quiz/mantiq.ts              |  93 ++++
+ src/lib/practice/quiz/olchov.ts              |  93 ++++
+ src/lib/practice/quiz/parol.ts               | 105 ++++
+ src/lib/practice/record.ts                   |  27 +
+ src/lib/practice/registry.ts                 |  84 ++-
+ 27 files changed, 3998 insertions(+), 3 deletions(-)
+ create mode 100644 src/app/mashq/fayllar/page.tsx
+ create mode 100644 src/app/mashq/fayllar/test/page.tsx
+ create mode 100644 src/app/mashq/internet/page.tsx
+ create mode 100644 src/app/mashq/internet/test/page.tsx
+ create mode 100644 src/app/mashq/mantiq/page.tsx
+ create mode 100644 src/app/mashq/mantiq/test/page.tsx
+ create mode 100644 src/app/mashq/olchov/page.tsx
+ create mode 100644 src/app/mashq/olchov/test/page.tsx
+ create mode 100644 src/app/mashq/parol/page.tsx
+ create mode 100644 src/app/mashq/parol/test/page.tsx
+ create mode 100644 src/components/practice/fx/PracticeShell.tsx
+ create mode 100644 src/components/practice/fx/Scene3D.tsx
+ create mode 100644 src/lib/practice/fayllar.ts
+ create mode 100644 src/lib/practice/olchov.ts
+ create mode 100644 src/lib/practice/parol.ts
+ create mode 100644 src/lib/practice/quiz/fayllar.ts
+ create mode 100644 src/lib/practice/quiz/internet.ts
+ create mode 100644 src/lib/practice/quiz/mantiq.ts
+ create mode 100644 src/lib/practice/quiz/olchov.ts
+ create mode 100644 src/lib/practice/quiz/parol.ts
+ create mode 100644 src/lib/practice/record.ts
+
+diff --git a/README.md b/README.md
+index 293a197..7860e2f 100644
+--- a/README.md
++++ b/README.md
+@@ -1865,3 +1865,21 @@ Supabase → SQL Editor → `supabase/migration-17-vazifa-fayllar.sql` → **Run
+ https://getmotions.netlify.app/ — tepadagi menyu, Mashqlar, o'quvchi kabineti,
+ o'qituvchi paneli va «Mening ishlarim»da. GetMotion havolasi ishlarda alohida
+ binafsha karta bo'lib ko'rinadi.
++
++## Bosqich 19: 3D mashqlar — IT savodxonlik
++
++Beshta yangi interaktiv mashq (Mashqlar bo'limida «✨ Yangi · 3D» belgisi bilan).
++Hammasi faqat CSS 3D bilan ishlaydi — og'ir kutubxona yo'q, har sahifa 5–7 kB.
++
++| Mashq | Manzil | Nima bor |
++|---|---|---|
++| 🌐 Internet sayohati | `/mashq/internet` | 3D shaharchada paket yo'li (9 qadam, avto rejim) · bosqichlarni tartiblash |
++| 🏰 Parol qal'asi | `/mashq/parol` | Parol kuchi → 3D qal'a balandligi, buzish vaqti · 6 topshiriq · «Qaysi kuchliroq?» |
++| 🗂️ Fayl saralash | `/mashq/fayllar` | 60 soniyalik o'yin, 3D papkalar, ×5 kombo, «rasm.jpg.exe» tuzog'i · aylanadigan kartalar |
++| 💡 Mantiqiy elementlar | `/mashq/mantiq` | VA/YOKI/EMAS/XOR laboratoriyasi, 3D kalitlar, haqiqat jadvali · 12 jumboq |
++| 📦 Bit va baytlar | `/mashq/olchov` | Birliklar 3D zinapoyasi, o'tkazgich · 8 bit = 1 harf · «Qaysi katta?» |
++
++Har birida:
++- **Test** (`/mashq/<nom>/test`) — 10–12 savol, javobdan keyin tushuntirish, rekord kartada ko'rinadi;
++- **Musobaqa** — savollar paketi sifatida arqon tortish, poyga, savol yomg'iri va uy vazifasida ishlaydi
++  (Savollar bazasida «Informatika va AT» bo'limida).
+diff --git a/package.json b/package.json
+index c284d8e..a416cb0 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "gettalim",
+-  "version": "6.6.0",
++  "version": "6.7.0",
+   "private": true,
+   "description": "Arqon tortish — 2 jamoali interaktiv o'quv o'yini (istalgan fan uchun)",
+   "scripts": {
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 4923343..476b7f4 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -156,3 +156,100 @@
+ @media (prefers-reduced-motion: reduce) {
+   .bg-spot { animation: none; }
+ }
++
++/* =====================================================================
++   3D mashqlar — faqat transform va opacity (videokartada arzon)
++   ===================================================================== */
++.fx-plane {
++  transform: rotateX(var(--tx)) rotateZ(var(--tz));
++  transition: transform 0.35s ease-out;
++}
++
++.fx-box-face {
++  transition: background-color 0.3s, transform 0.5s ease-out, top 0.5s ease-out, left 0.5s ease-out,
++    width 0.5s ease-out, height 0.5s ease-out;
++}
++@keyframes fx-bob {
++  0%, 100% { transform: translateY(0) rotate(0); }
++  50% { transform: translateY(-4px) rotate(-6deg); }
++}
++.fx-bob { animation: fx-bob 2.8s ease-in-out infinite; }
++
++@keyframes fx-enter {
++  from { opacity: 0; transform: translateY(10px) scale(0.985); }
++  to { opacity: 1; transform: none; }
++}
++.fx-enter { animation: fx-enter 0.35s ease-out both; }
++
++@keyframes fx-medal {
++  0% { transform: scale(0.2) rotateY(-180deg); opacity: 0; }
++  60% { transform: scale(1.15) rotateY(20deg); opacity: 1; }
++  100% { transform: scale(1) rotateY(0); }
++}
++.fx-medal { animation: fx-medal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1.2) both; }
++
++@keyframes fx-float {
++  0%, 100% { transform: translateY(0); }
++  50% { transform: translateY(-8px); }
++}
++.fx-float { animation: fx-float 3s ease-in-out infinite; }
++
++@keyframes fx-pulse-ring {
++  0% { transform: scale(0.6); opacity: 0.7; }
++  100% { transform: scale(2.2); opacity: 0; }
++}
++.fx-pulse-ring { animation: fx-pulse-ring 1.4s ease-out infinite; }
++
++@keyframes fx-dash { to { stroke-dashoffset: -24; } }
++.fx-dash { animation: fx-dash 0.8s linear infinite; }
++
++@keyframes fx-flip-in {
++  0% { transform: perspective(700px) rotateX(-75deg) translateY(-30px) scale(0.8); opacity: 0; }
++  70% { transform: perspective(700px) rotateX(10deg) translateY(2px) scale(1.03); opacity: 1; }
++  100% { transform: perspective(700px) rotateX(0) translateY(0) scale(1); opacity: 1; }
++}
++.fx-flip-in { animation: fx-flip-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
++
++@keyframes fx-shake {
++  0%, 100% { transform: translateX(0); }
++  20% { transform: translateX(-8px) rotate(-2deg); }
++  40% { transform: translateX(7px) rotate(2deg); }
++  60% { transform: translateX(-4px); }
++  80% { transform: translateX(3px); }
++}
++.fx-shake { animation: fx-shake 0.45s ease-in-out; }
++
++@keyframes fx-pop {
++  0% { transform: scale(0.6); opacity: 0; }
++  60% { transform: scale(1.12); opacity: 1; }
++  100% { transform: scale(1); }
++}
++.fx-pop { animation: fx-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.3) both; }
++
++@keyframes fx-rise {
++  0% { transform: translateY(0) scale(0.9); opacity: 0; }
++  20% { opacity: 1; }
++  100% { transform: translateY(-46px) scale(1.1); opacity: 0; }
++}
++.fx-rise { animation: fx-rise 0.9s ease-out forwards; }
++
++/* 3D aylanadigan karta */
++.fx-card { perspective: 900px; }
++.fx-card-inner {
++  position: relative;
++  transform-style: preserve-3d;
++  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
++}
++.fx-card.is-flipped .fx-card-inner { transform: rotateY(180deg); }
++.fx-card-face {
++  position: absolute;
++  inset: 0;
++  backface-visibility: hidden;
++  -webkit-backface-visibility: hidden;
++}
++.fx-card-back { transform: rotateY(180deg); }
++
++@media (prefers-reduced-motion: reduce) {
++  .fx-bob, .fx-float, .fx-pulse-ring, .fx-dash { animation: none; }
++  .fx-plane { transition: none; }
++}
+diff --git a/src/app/mashq/fayllar/page.tsx b/src/app/mashq/fayllar/page.tsx
+new file mode 100644
+index 0000000..c1a8b78
+--- /dev/null
++++ b/src/app/mashq/fayllar/page.tsx
+@@ -0,0 +1,446 @@
++"use client";
++
++import { useCallback, useEffect, useRef, useState } from "react";
++import { Timer, Zap } from "lucide-react";
++import { PracticeShell, ResultPanel, celebrate } from "@/components/practice/fx/PracticeShell";
++import { CATS, EXTS, catOf, randomFile, type FileCat, type GameFile } from "@/lib/practice/fayllar";
++import { readRecord, saveRecord } from "@/lib/practice/record";
++import { sfx } from "@/lib/sound";
++import { cn } from "@/lib/utils";
++
++/**
++ * Fayl saralash — uchib kelgan faylni to'g'ri 3D papkaga tashlash.
++ */
++
++const COLOR = "#e07a1f";
++const GAME_SECONDS = 60;
++const RECORD_ID = "fayllar-ochko";
++
++type Tab = "oyin" | "tushuntirish";
++const TABS = [
++  ["oyin", "🎮", "O'yin"],
++  ["tushuntirish", "📚", "Tushuntirish"],
++] as const;
++
++export default function FayllarPage() {
++  const [tab, setTab] = useState<Tab>("oyin");
++  return (
++    <PracticeShell
++      emoji="🗂️"
++      title="Fayl saralash"
++      intro="Fayl nomining oxiridagi kengaytma uning turini aytadi. Fayllarni vaqt tugaguncha to'g'ri papkaga tashlang!"
++      color={COLOR}
++      slug="fayllar"
++      packId="mashq-fayllar"
++      tabs={TABS}
++      tab={tab}
++      onTab={setTab}
++    >
++      {tab === "oyin" ? <Game /> : <Explain />}
++    </PracticeShell>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  3D papka                                                           */
++/* ------------------------------------------------------------------ */
++
++function Folder({
++  cat,
++  index,
++  state,
++  onClick,
++  innerRef,
++}: {
++  cat: (typeof CATS)[number];
++  index: number;
++  state: "idle" | "ok" | "bad";
++  onClick: () => void;
++  innerRef: (el: HTMLButtonElement | null) => void;
++}) {
++  return (
++    <button
++      ref={innerRef}
++      type="button"
++      onClick={onClick}
++      className="group relative h-28 [perspective:600px] focus:outline-none sm:h-32"
++      aria-label={`${cat.nomi} papkasi`}
++    >
++      {/* orqa devor */}
++      <span
++        className="absolute inset-x-2 bottom-3 top-1 rounded-xl rounded-tl-none shadow-card"
++        style={{ background: cat.rang, filter: "brightness(.8)" }}
++      />
++      <span className="absolute left-2 top-0 h-3 w-12 rounded-t-lg" style={{ background: cat.rang, filter: "brightness(.8)" }} />
++      {/* qog'ozlar */}
++      <span className="absolute inset-x-5 bottom-6 top-3 rounded-md bg-white shadow transition-transform duration-300 group-hover:-translate-y-2" />
++      {/* old qopqoq — ochilib-yopiladi */}
++      <span
++        className={cn(
++          "absolute inset-x-2 bottom-3 top-6 flex origin-bottom flex-col items-center justify-center rounded-xl text-white shadow-lift transition-transform duration-300 [transform:rotateX(-14deg)] group-hover:[transform:rotateX(-34deg)]",
++          state === "ok" && "fx-pop",
++          state === "bad" && "fx-shake",
++        )}
++        style={{
++          background: `linear-gradient(160deg, ${cat.rang}, ${cat.rang}dd)`,
++          boxShadow: state === "ok" ? `0 0 0 4px #22c55e, 0 0 28px #22c55e` : state === "bad" ? `0 0 0 4px #ef4444` : undefined,
++        }}
++      >
++        <span className="text-3xl drop-shadow">{cat.emoji}</span>
++        <span className="text-sm font-extrabold">{cat.nomi}</span>
++      </span>
++      <span className="absolute right-3 top-7 hidden h-5 w-5 place-items-center rounded-md bg-white/90 font-mono text-[11px] font-bold text-ink sm:grid">
++        {index + 1}
++      </span>
++    </button>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  O'yin                                                              */
++/* ------------------------------------------------------------------ */
++
++interface Miss {
++  file: GameFile;
++  chose: FileCat;
++}
++
++function Game() {
++  const [phase, setPhase] = useState<"start" | "play" | "end">("start");
++  const [hard, setHard] = useState(false);
++  const [file, setFile] = useState<GameFile | null>(null);
++  const [count, setCount] = useState(0);
++  const [time, setTime] = useState(GAME_SECONDS);
++  const [points, setPoints] = useState(0);
++  const [combo, setCombo] = useState(0);
++  const [right, setRight] = useState(0);
++  const [misses, setMisses] = useState<Miss[]>([]);
++  const [flash, setFlash] = useState<{ cat: FileCat; ok: boolean } | null>(null);
++  const [pop, setPop] = useState<{ id: number; text: string } | null>(null);
++  const [hint, setHint] = useState<string | null>(null);
++  const [best, setBest] = useState(0);
++  const [isRecord, setIsRecord] = useState(false);
++
++  const card = useRef<HTMLDivElement>(null);
++  const folders = useRef<Record<string, HTMLButtonElement | null>>({});
++  const busy = useRef(false);
++
++  useEffect(() => setBest(readRecord(RECORD_ID)), []);
++
++  const start = () => {
++    setPoints(0);
++    setCombo(0);
++    setRight(0);
++    setMisses([]);
++    setTime(GAME_SECONDS);
++    setFile(randomFile(hard));
++    setCount(0);
++    setHint(null);
++    setIsRecord(false);
++    setPhase("play");
++    busy.current = false;
++    sfx.unlock();
++  };
++
++  // Taymer
++  useEffect(() => {
++    if (phase !== "play") return;
++    if (time <= 0) {
++      setPhase("end");
++      return;
++    }
++    const t = setTimeout(() => {
++      setTime((v) => v - 1);
++      if (time <= 6) sfx.tick();
++    }, 1000);
++    return () => clearTimeout(t);
++  }, [phase, time]);
++
++  // O'yin tugadi — rekord
++  useEffect(() => {
++    if (phase !== "end") return;
++    const rec = saveRecord(RECORD_ID, points);
++    setIsRecord(rec);
++    setBest(readRecord(RECORD_ID));
++    if (rec && points > 0) celebrate([COLOR, "#22c55e", "#1f6fd0"]);
++    else sfx.win();
++  }, [phase, points]);
++
++  const nextFile = useCallback(() => {
++    setFile((f) => randomFile(hard, f?.ext));
++    setCount((c) => c + 1);
++    busy.current = false;
++  }, [hard]);
++
++  const drop = useCallback(
++    (cat: FileCat) => {
++      if (phase !== "play" || !file || busy.current) return;
++      busy.current = true;
++      const ok = file.cat === cat;
++      setFlash({ cat, ok });
++      setTimeout(() => setFlash(null), 450);
++
++      if (ok) {
++        const mult = Math.min(5, 1 + Math.floor(combo / 3));
++        const gain = 10 * mult;
++        sfx.correct();
++        if ((combo + 1) % 3 === 0) sfx.streak(Math.min(5, mult + 1));
++        setPoints((p) => p + gain);
++        setCombo((c) => c + 1);
++        setRight((r) => r + 1);
++        setPop({ id: Date.now(), text: `+${gain}` });
++        setHint(null);
++
++        // Fayl papkaga uchadi
++        const from = card.current?.getBoundingClientRect();
++        const to = folders.current[cat]?.getBoundingClientRect();
++        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++        if (card.current && from && to && !calm) {
++          const dx = to.left + to.width / 2 - (from.left + from.width / 2);
++          const dy = to.top + to.height / 2 - (from.top + from.height / 2);
++          const anim = card.current.animate(
++            [
++              { transform: "translate(0,0) scale(1) rotateX(0)", opacity: 1 },
++              { transform: `translate(${dx * 0.5}px, ${dy * 0.4 - 40}px) scale(.7) rotateX(25deg) rotateZ(-8deg)`, opacity: 1, offset: 0.5 },
++              { transform: `translate(${dx}px, ${dy}px) scale(.15) rotateX(70deg)`, opacity: 0 },
++            ],
++            { duration: 420, easing: "cubic-bezier(.4,0,.6,1)" },
++          );
++          anim.onfinish = nextFile;
++        } else {
++          setTimeout(nextFile, 150);
++        }
++      } else {
++        sfx.wrong();
++        setCombo(0);
++        setMisses((m) => [...m, { file, chose: cat }]);
++        setHint(`.${file.ext} — ${catOf(file.cat).nomi.toLowerCase()} fayli`);
++        setTimeout(nextFile, 650);
++      }
++    },
++    [phase, file, combo, nextFile],
++  );
++
++  // Klaviatura: 1–6
++  useEffect(() => {
++    if (phase !== "play") return;
++    const onKey = (e: KeyboardEvent) => {
++      const n = Number(e.key);
++      if (n >= 1 && n <= CATS.length) drop(CATS[n - 1].id);
++    };
++    window.addEventListener("keydown", onKey);
++    return () => window.removeEventListener("keydown", onKey);
++  }, [phase, drop]);
++
++  if (phase === "start") {
++    return (
++      <div className="surface mx-auto max-w-xl p-6 text-center">
++        <div className="fx-float text-6xl">🗂️</div>
++        <h2 className="mt-2 text-2xl font-extrabold text-ink">{GAME_SECONDS} soniya. Nechta faylni saralaysiz?</h2>
++        <p className="mt-2 text-ink-soft">
++          Papkani bosing yoki klaviaturada <b>1–6</b> raqamini bosing. Ketma-ket 3 ta to'g'ri — ochko ko'paytiruvchi oshadi (×5 gacha).
++        </p>
++        <div className="mx-auto mt-4 grid max-w-xs grid-cols-2 gap-2 rounded-xl2 bg-paper p-1.5 text-sm font-extrabold">
++          {[
++            [false, "Oson"],
++            [true, "Qiyin"],
++          ].map(([v, label]) => (
++            <button
++              key={String(v)}
++              type="button"
++              onClick={() => setHard(v as boolean)}
++              className={cn("rounded-xl py-2", hard === v ? "bg-white text-ink shadow-card" : "text-ink-mute")}
++            >
++              {String(label)}
++            </button>
++          ))}
++        </div>
++        <p className="mt-2 text-xs text-ink-mute">
++          {hard ? "Qiyin: webp, mkv, flac, 7z, dmg va «rasm.jpg.exe» tuzoqlari" : "Oson: eng ko'p uchraydigan kengaytmalar"}
++        </p>
++        {best ? <p className="mt-3 text-sm font-bold text-ink-mute">Rekord: {best} ochko</p> : null}
++        <button type="button" onClick={start} className="mt-5 rounded-xl px-8 py-3.5 text-lg font-extrabold text-white shadow-lift" style={{ background: COLOR }}>
++          ▶ Boshlash
++        </button>
++      </div>
++    );
++  }
++
++  if (phase === "end") {
++    const total = right + misses.length;
++    const acc = total ? Math.round((right / total) * 100) : 0;
++    return (
++      <ResultPanel
++        score={acc}
++        best={0}
++        isRecord={isRecord}
++        color={COLOR}
++        title={`${points} ochko!`}
++        lines={[
++          `To'g'ri: ${right} · Xato: ${misses.length} · Aniqlik: ${acc}%`,
++          best ? `Eng yaxshi natija: ${best} ochko` : "",
++        ].filter(Boolean)}
++        onRestart={() => setPhase("start")}
++        extra={
++          misses.length ? (
++            <div className="mt-4 rounded-xl bg-rose-50 p-3 text-left text-sm">
++              <p className="font-extrabold text-rose-900">Xatolar ustida ishlaymiz:</p>
++              <ul className="mt-1.5 space-y-1 text-ink-soft">
++                {misses.slice(0, 8).map((m, k) => (
++                  <li key={k}>
++                    <b className="font-mono text-ink">{m.file.name}</b> → {catOf(m.file.cat).emoji} {catOf(m.file.cat).nomi}
++                    <span className="text-ink-mute"> (siz: {catOf(m.chose).nomi})</span>
++                  </li>
++                ))}
++              </ul>
++            </div>
++          ) : null
++        }
++      />
++    );
++  }
++
++  const mult = Math.min(5, 1 + Math.floor(combo / 3));
++
++  return (
++    <div className="mx-auto max-w-3xl">
++      {/* Holat paneli */}
++      <div className="flex items-center gap-3">
++        <span className={cn("flex items-center gap-1.5 font-mono text-xl font-bold tabular-nums", time <= 10 ? "text-rose-600" : "text-ink")}>
++          <Timer className="h-5 w-5" /> {time}
++        </span>
++        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-paper-line">
++          <div
++            className="h-full rounded-full transition-[width] duration-1000 ease-linear"
++            style={{ width: `${(time / GAME_SECONDS) * 100}%`, background: time <= 10 ? "#ef4444" : COLOR }}
++          />
++        </div>
++        <span className="relative font-mono text-xl font-bold tabular-nums text-ink">
++          {points}
++          {pop ? (
++            <span key={pop.id} className="fx-rise pointer-events-none absolute -top-2 right-0 text-base text-emerald-600">
++              {pop.text}
++            </span>
++          ) : null}
++        </span>
++        <span
++          className={cn(
++            "flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-extrabold transition",
++            mult > 1 ? "bg-amber-400 text-ink" : "bg-paper text-ink-mute",
++          )}
++        >
++          <Zap className="h-3.5 w-3.5" /> ×{mult}
++        </span>
++      </div>
++
++      {/* Uchib kelgan fayl */}
++      <div className="relative mt-6 flex h-36 items-center justify-center [perspective:800px]">
++        {file ? (
++          <div key={count} ref={card} className="fx-flip-in will-change-transform">
++            <div className="fx-float flex items-center gap-3 rounded-xl2 border-2 border-paper-line bg-white px-6 py-4 shadow-lift">
++              <span className="text-4xl">📎</span>
++              <span className="font-mono text-2xl font-bold text-ink sm:text-3xl">
++                {file.name.slice(0, file.name.lastIndexOf(".") + 1)}
++                <span style={{ color: COLOR }}>{file.ext}</span>
++              </span>
++            </div>
++          </div>
++        ) : null}
++        {hint ? (
++          <p className="fx-pop absolute -bottom-1 rounded-full bg-rose-100 px-3 py-1 text-sm font-extrabold text-rose-800">❌ {hint}</p>
++        ) : null}
++      </div>
++
++      {/* Papkalar */}
++      <div className="mt-6 grid grid-cols-3 gap-3">
++        {CATS.map((c, i) => (
++          <Folder
++            key={c.id}
++            cat={c}
++            index={i}
++            state={flash?.cat === c.id ? (flash.ok ? "ok" : "bad") : "idle"}
++            onClick={() => drop(c.id)}
++            innerRef={(el) => {
++              folders.current[c.id] = el;
++            }}
++          />
++        ))}
++      </div>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Tushuntirish                                                       */
++/* ------------------------------------------------------------------ */
++
++function Explain() {
++  const [flipped, setFlipped] = useState<string | null>(null);
++  return (
++    <div>
++      <div className="surface flex flex-wrap items-center gap-4 p-5">
++        <div className="font-mono text-2xl font-bold text-ink sm:text-3xl">
++          referat<span className="text-ink-mute">.</span>
++          <span className="rounded-lg px-1.5 text-white" style={{ background: COLOR }}>
++            docx
++          </span>
++        </div>
++        <p className="min-w-0 flex-1 text-ink-soft">
++          Nuqtadan keyingi qism — <b>kengaytma</b>. Kompyuter shunga qarab faylni qaysi dasturda ochishni biladi. Kartani
++          bosing — orqasida ma'lumot bor.
++        </p>
++      </div>
++
++      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
++        {CATS.map((c) => {
++          const open = flipped === c.id;
++          const exts = EXTS.filter((e) => e.cat === c.id).map((e) => e.ext);
++          return (
++            <button
++              key={c.id}
++              type="button"
++              onClick={() => setFlipped(open ? null : c.id)}
++              className={cn("fx-card h-52 text-left", open && "is-flipped")}
++            >
++              <div className="fx-card-inner h-full">
++                <div
++                  className="fx-card-face flex flex-col justify-between rounded-xl2 p-5 text-white shadow-lift"
++                  style={{ background: `linear-gradient(150deg, ${c.rang}, ${c.rang}cc)` }}
++                >
++                  <div className="flex items-center gap-3">
++                    <span className="text-4xl drop-shadow">{c.emoji}</span>
++                    <span className="text-2xl font-extrabold">{c.nomi}</span>
++                  </div>
++                  <div className="flex flex-wrap gap-1.5">
++                    {exts.map((e) => (
++                      <span key={e} className="rounded-md bg-white/25 px-2 py-0.5 font-mono text-sm font-bold">
++                        .{e}
++                      </span>
++                    ))}
++                  </div>
++                  <span className="text-xs font-bold text-white/80">Bosing ↻</span>
++                </div>
++                <div className="fx-card-face fx-card-back flex flex-col rounded-xl2 border-2 bg-white p-5 shadow-lift" style={{ borderColor: c.rang }}>
++                  <span className="text-sm font-extrabold" style={{ color: c.rang }}>
++                    {c.emoji} {c.nomi} — qanday ochiladi?
++                  </span>
++                  <span className="mt-1 text-sm font-bold text-ink">{c.ochadi}</span>
++                  <span className="mt-2 text-sm leading-relaxed text-ink-soft">{c.maslahat}</span>
++                </div>
++              </div>
++            </button>
++          );
++        })}
++      </div>
++
++      <div className="mt-4 rounded-xl2 border-2 border-rose-200 bg-rose-50 p-5">
++        <h3 className="font-extrabold text-rose-900">⚠️ Tuzoq: ikki kengaytmali fayl</h3>
++        <p className="mt-1 text-sm text-rose-950">
++          <span className="font-mono font-bold">sovg'a.jpg.exe</span> — bu rasm emas, <b>dastur</b>! Haqiqiy tur doim{" "}
++          <b>eng oxirgi</b> kengaytma. Firibgarlar «.jpg» ni o'rtaga qo'yib aldaydi. Kompyuterda kengaytmalarni ko'rsatishni
++          yoqib qo'ying.
++        </p>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/app/mashq/fayllar/test/page.tsx b/src/app/mashq/fayllar/test/page.tsx
+new file mode 100644
+index 0000000..ec52291
+--- /dev/null
++++ b/src/app/mashq/fayllar/test/page.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import { PracticeQuiz } from "@/components/practice/PracticeQuiz";
++import { FAYL_ITEMS } from "@/lib/practice/quiz/fayllar";
++
++export default function Test() {
++  return (
++    <PracticeQuiz
++      title="Fayl turlari — test"
++      emoji="🗂️"
++      color="#e07a1f"
++      intro="Kengaytmaga qarab fayl turini aniqlang va xavfli fayllarni taniy oling."
++      packId="mashq-fayllar"
++      items={FAYL_ITEMS}
++    />
++  );
++}
+diff --git a/src/app/mashq/internet/page.tsx b/src/app/mashq/internet/page.tsx
+new file mode 100644
+index 0000000..f8f8d2a
+--- /dev/null
++++ b/src/app/mashq/internet/page.tsx
+@@ -0,0 +1,471 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
++import { Box3D, Stage3D, type OverlayItem } from "@/components/practice/fx/Scene3D";
++import { PracticeShell, ResultPanel, celebrate } from "@/components/practice/fx/PracticeShell";
++import { readRecord, saveRecord } from "@/lib/practice/record";
++import { sfx } from "@/lib/sound";
++import { cn, shuffle } from "@/lib/utils";
++
++/**
++ * Internet sayohati — sahifa sizgacha qanday yetib keladi.
++ *
++ * 1. «Sayohat»: 3D shaharchada paket qadam-baqadam yuradi, har qadam tushuntiriladi.
++ * 2. «Tartiblash»: aralashgan bosqichlarni to'g'ri ketma-ketlikda bosish.
++ */
++
++const COLOR = "#1f6fd0";
++
++type NodeId = "pc" | "router" | "isp" | "dns" | "server";
++
++const NODES: Record<NodeId, { x: number; y: number; h: number; w: number; color: string; emoji: string; label: string }> = {
++  pc: { x: 80, y: 250, h: 34, w: 64, color: "#1f6fd0", emoji: "💻", label: "Kompyuteringiz" },
++  router: { x: 220, y: 150, h: 24, w: 52, color: "#0f9b8e", emoji: "📶", label: "Wi-Fi router" },
++  isp: { x: 370, y: 245, h: 64, w: 70, color: "#7a3fd0", emoji: "🏢", label: "Provayder" },
++  dns: { x: 400, y: 70, h: 48, w: 58, color: "#e0a92e", emoji: "📖", label: "DNS server" },
++  server: { x: 570, y: 160, h: 92, w: 74, color: "#d2402f", emoji: "🗄️", label: "gettalim.uz serveri" },
++};
++
++const LINKS: [NodeId, NodeId][] = [
++  ["pc", "router"],
++  ["router", "isp"],
++  ["isp", "dns"],
++  ["isp", "server"],
++];
++
++interface Step {
++  from: NodeId;
++  to: NodeId;
++  title: string;
++  text: string;
++  packet: string;
++  fact: string;
++}
++
++const STEPS: Step[] = [
++  {
++    from: "pc",
++    to: "pc",
++    title: "Manzil yozildi",
++    text: "Siz brauzerga gettalim.uz deb yozdingiz. Brauzer «shu sahifani ber» degan so'rov tayyorlaydi. Lekin kompyuter nomni emas, raqamli IP manzilni tushunadi.",
++    packet: "gettalim.uz?",
++    fact: "Internetda har bir qurilmaning o'z IP manzili bor — xuddi uy manzili kabi.",
++  },
++  {
++    from: "pc",
++    to: "router",
++    title: "Wi-Fi orqali routerga",
++    text: "So'rov kichik paketlarga bo'linadi. Har paketda «kimdan» va «kimga» yozuvi bor. Paket radioto'lqin (Wi-Fi) orqali routerga uchadi.",
++    packet: "📦 paket",
++    fact: "Uydagi barcha qurilmalar bitta router orqali internetga chiqadi.",
++  },
++  {
++    from: "router",
++    to: "isp",
++    title: "Provayderga",
++    text: "Router paketni kabel yoki optik tola orqali provayderga (ISP) jo'natadi. Provayder — sizni katta internetga ulaydigan kompaniya.",
++    packet: "📦 paket",
++    fact: "Optik tolada ma'lumot yorug'lik tezligida — sekundiga 200 000 km yuradi.",
++  },
++  {
++    from: "isp",
++    to: "dns",
++    title: "DNS: bu sayt qayerda?",
++    text: "Provayder DNS serverdan so'raydi: «gettalim.uz qaysi IP manzilda?». DNS — internetning telefon kitobi: nomni raqamga aylantiradi.",
++    packet: "❓ gettalim.uz",
++    fact: "DNS javobi keyingi safar uchun eslab qolinadi — shuning uchun tanish saytlar tezroq ochiladi.",
++  },
++  {
++    from: "dns",
++    to: "isp",
++    title: "Manzil topildi",
++    text: "DNS javob qaytaradi: gettalim.uz = 76.76.21.21. Endi paket qayerga borishni biladi.",
++    packet: "76.76.21.21",
++    fact: "IPv4 manzil 4 ta sondan iborat, har biri 0 dan 255 gacha.",
++  },
++  {
++    from: "isp",
++    to: "server",
++    title: "Serverga",
++    text: "Paket internet orqali serverga yo'l oladi. Yo'lda o'nlab routerlardan sakrab o'tadi — har biri keyingi eng qulay yo'lni tanlaydi. HTTPS bo'lsa paket shifrlangan 🔒.",
++    packet: "🔒 GET /",
++    fact: "Bitta sahifaning paketlari har xil yo'llardan ketib, manzilda qayta yig'ilishi mumkin.",
++  },
++  {
++    from: "server",
++    to: "isp",
++    title: "Server javob berdi",
++    text: "Server so'rovni o'qib, sahifa fayllarini — HTML, rasm, CSS — paketlarga bo'lib qaytaradi.",
++    packet: "📄 HTML",
++    fact: "Server — kechayu kunduz yoqiq turadigan kuchli kompyuter.",
++  },
++  {
++    from: "isp",
++    to: "router",
++    title: "Qaytish yo'li",
++    text: "Javob paketlari provayder orqali yana uyingizdagi routerga keladi. Router ularni aynan siz so'ragan qurilmaga yo'naltiradi.",
++    packet: "📄 HTML",
++    fact: "Router qaysi paket qaysi qurilmaniki ekanini manzil bo'yicha biladi.",
++  },
++  {
++    from: "router",
++    to: "pc",
++    title: "Sahifa tayyor!",
++    text: "Brauzer paketlarni yig'ib, HTML «retsept» bo'yicha sahifani ekranga chizadi. Butun sayohat odatda soniyaning o'ndan bir qismida tugaydi!",
++    packet: "✅ sahifa",
++    fact: "Bu yo'lni borib-kelish vaqti «ping» deyiladi va millisoniyalarda o'lchanadi.",
++  },
++];
++
++type Tab = "sayohat" | "tartib";
++const TABS = [
++  ["sayohat", "🛰️", "Sayohat"],
++  ["tartib", "🧩", "Tartiblash"],
++] as const;
++
++export default function InternetPage() {
++  const [tab, setTab] = useState<Tab>("sayohat");
++  return (
++    <PracticeShell
++      emoji="🌐"
++      title="Internet sayohati"
++      intro="Brauzerga manzil yozganingizda nima bo'ladi? Paket bilan birga 3D shaharcha bo'ylab sayohat qiling."
++      color={COLOR}
++      slug="internet"
++      packId="mashq-internet"
++      tabs={TABS}
++      tab={tab}
++      onTab={setTab}
++    >
++      {tab === "sayohat" ? <Journey /> : <Ordering />}
++    </PracticeShell>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Sayohat                                                            */
++/* ------------------------------------------------------------------ */
++
++function Journey() {
++  const [i, setI] = useState(0);
++  const [auto, setAuto] = useState(false);
++  const step = STEPS[i];
++  const target = NODES[step.to];
++
++  useEffect(() => {
++    if (!auto) return;
++    if (i >= STEPS.length - 1) {
++      setAuto(false);
++      return;
++    }
++    const t = setTimeout(() => setI((v) => v + 1), 3600);
++    return () => clearTimeout(t);
++  }, [auto, i]);
++
++  useEffect(() => {
++    if (i > 0) sfx.key();
++    if (i === STEPS.length - 1) sfx.win();
++  }, [i]);
++
++  const overlay: OverlayItem[] = [
++    ...(Object.keys(NODES) as NodeId[]).map((id) => {
++      const n = NODES[id];
++      return {
++        key: id,
++        x: n.x,
++        y: n.y,
++        z: n.h,
++        node: (
++          <span
++            className={cn(
++              "mb-1.5 block whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-extrabold shadow-card transition",
++              step.to === id ? "bg-ink text-white" : "bg-white/95 text-ink",
++            )}
++          >
++            {n.label}
++          </span>
++        ),
++      };
++    }),
++    {
++      key: "packet",
++      x: target.x,
++      y: target.y,
++      z: target.h,
++      move: 1.1,
++      node: (
++        <div key={i} className="fx-pop mb-10">
++          <div className="fx-float relative">
++            <span className="fx-pulse-ring absolute inset-0 rounded-xl bg-amber-400/60" />
++            <span className="relative block whitespace-nowrap rounded-xl bg-amber-400 px-2.5 py-1.5 font-mono text-xs font-bold text-ink shadow-lift ring-2 ring-white">
++              {step.packet}
++            </span>
++          </div>
++        </div>
++      ),
++    },
++  ];
++
++  const active = (a: NodeId, b: NodeId) =>
++    (step.from === a && step.to === b) || (step.from === b && step.to === a);
++
++  return (
++    <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
++      <div className="surface overflow-hidden bg-gradient-to-b from-sky-50 to-white">
++        <Stage3D width={660} height={330} stageHeight={420} lift={22} overlay={overlay}>
++          {/* Yer */}
++          <div className="absolute inset-0 rounded-[28px] bg-gradient-to-br from-emerald-100 via-lime-50 to-sky-100 shadow-[inset_0_0_0_2px_rgba(18,35,63,.06)]" />
++          <div className="absolute inset-6 rounded-[22px] border-2 border-dashed border-emerald-300/60" />
++
++          {/* Simlar */}
++          <svg className="absolute inset-0 overflow-visible" width={660} height={330} aria-hidden>
++            {LINKS.map(([a, b]) => {
++              const on = active(a, b);
++              return (
++                <line
++                  key={a + b}
++                  x1={NODES[a].x}
++                  y1={NODES[a].y}
++                  x2={NODES[b].x}
++                  y2={NODES[b].y}
++                  stroke={on ? "#f59e0b" : "#94a3b8"}
++                  strokeWidth={on ? 6 : 4}
++                  strokeLinecap="round"
++                  strokeDasharray={on ? "10 14" : "0"}
++                  className={on ? "fx-dash" : undefined}
++                />
++              );
++            })}
++          </svg>
++
++          {/* Binolar */}
++          {(Object.keys(NODES) as NodeId[]).map((id) => {
++            const n = NODES[id];
++            const here = step.to === id;
++            return (
++              <Box3D
++                key={id}
++                x={n.x}
++                y={n.y}
++                w={n.w}
++                d={n.w * 0.8}
++                h={n.h}
++                color={n.color}
++                glow={here}
++                top={<span className="text-2xl">{n.emoji}</span>}
++              />
++            );
++          })}
++
++        </Stage3D>
++      </div>
++
++      <div className="surface flex flex-col p-5">
++        <div className="flex items-center gap-1.5">
++          {STEPS.map((_, k) => (
++            <button
++              key={k}
++              type="button"
++              onClick={() => setI(k)}
++              aria-label={`${k + 1}-qadam`}
++              className={cn(
++                "h-2 flex-1 rounded-full transition",
++                k < i ? "bg-teamA/40" : k === i ? "bg-teamA" : "bg-paper-line",
++              )}
++            />
++          ))}
++        </div>
++        <p className="eyebrow mt-4">
++          {i + 1}-qadam / {STEPS.length}
++        </p>
++        <h2 key={`t${i}`} className="fx-enter mt-1 text-2xl font-extrabold text-ink">
++          {step.title}
++        </h2>
++        <p key={`p${i}`} className="fx-enter mt-2 flex-1 leading-relaxed text-ink-soft">
++          {step.text}
++        </p>
++        <p className="mt-4 rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
++          <b>💡 Bilasizmi?</b> {step.fact}
++        </p>
++
++        <div className="mt-4 flex items-center gap-2">
++          <button
++            type="button"
++            onClick={() => setI((v) => Math.max(0, v - 1))}
++            disabled={i === 0}
++            className="grid h-11 w-11 place-items-center rounded-xl border-2 border-paper-line bg-white text-ink hover:bg-paper disabled:opacity-40"
++            aria-label="Oldingi"
++          >
++            <ChevronLeft className="h-5 w-5" />
++          </button>
++          {i < STEPS.length - 1 ? (
++            <button
++              type="button"
++              onClick={() => setI((v) => v + 1)}
++              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-teamA font-extrabold text-white hover:bg-teamA-deep"
++            >
++              Keyingi qadam <ChevronRight className="h-5 w-5" />
++            </button>
++          ) : (
++            <button
++              type="button"
++              onClick={() => {
++                setI(0);
++                setAuto(false);
++              }}
++              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 font-extrabold text-white hover:bg-emerald-700"
++            >
++              <RotateCcw className="h-4 w-4" /> Boshidan
++            </button>
++          )}
++          <button
++            type="button"
++            onClick={() => {
++              if (i >= STEPS.length - 1) setI(0);
++              setAuto((v) => !v);
++            }}
++            className="flex h-11 items-center gap-1.5 rounded-xl border-2 border-paper-line bg-white px-3 font-extrabold text-ink hover:bg-paper"
++          >
++            {auto ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
++            {auto ? "To'xtat" : "Avto"}
++          </button>
++        </div>
++      </div>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Tartiblash                                                         */
++/* ------------------------------------------------------------------ */
++
++const ORDER = [
++  { id: "a", text: "Brauzerga manzil yoziladi", emoji: "⌨️" },
++  { id: "b", text: "Paket Wi-Fi orqali routerga boradi", emoji: "📶" },
++  { id: "c", text: "Router paketni provayderga yuboradi", emoji: "🏢" },
++  { id: "d", text: "DNS nomni IP manzilga aylantiradi", emoji: "📖" },
++  { id: "e", text: "So'rov serverga yetib boradi", emoji: "🗄️" },
++  { id: "f", text: "Server HTML va rasmlarni qaytaradi", emoji: "📄" },
++  { id: "g", text: "Brauzer sahifani ekranga chizadi", emoji: "🖥️" },
++];
++
++const RECORD_ID = "internet-tartib";
++
++function Ordering() {
++  const [cards, setCards] = useState(() => shuffle(ORDER));
++  const [done, setDone] = useState<string[]>([]);
++  const [mistakes, setMistakes] = useState(0);
++  const [wrong, setWrong] = useState<string | null>(null);
++  const [result, setResult] = useState<{ score: number; record: boolean } | null>(null);
++  const [best, setBest] = useState(0);
++
++  useEffect(() => setBest(readRecord(RECORD_ID)), []);
++
++  const next = ORDER[done.length];
++
++  const pick = (id: string) => {
++    if (done.includes(id) || result) return;
++    if (id === next.id) {
++      sfx.correct();
++      const list = [...done, id];
++      setDone(list);
++      if (list.length === ORDER.length) {
++        const score = Math.max(0, 100 - mistakes * 12);
++        const record = saveRecord(RECORD_ID, score);
++        if (record) celebrate();
++        setBest(readRecord(RECORD_ID));
++        setTimeout(() => setResult({ score, record }), 500);
++      }
++    } else {
++      sfx.wrong();
++      setMistakes((m) => m + 1);
++      setWrong(id);
++      setTimeout(() => setWrong(null), 450);
++    }
++  };
++
++  const restart = () => {
++    setCards(shuffle(ORDER));
++    setDone([]);
++    setMistakes(0);
++    setResult(null);
++  };
++
++  const left = useMemo(() => cards.filter((c) => !done.includes(c.id)), [cards, done]);
++
++  if (result) {
++    return (
++      <ResultPanel
++        score={result.score}
++        best={best}
++        isRecord={result.record}
++        color={COLOR}
++        title="Sayohat tartibi tiklandi!"
++        lines={[`Xatolar: ${mistakes}`, "Har xato −12%. Testda bilimingizni mustahkamlang."]}
++        onRestart={restart}
++      />
++    );
++  }
++
++  return (
++    <div className="grid gap-5 lg:grid-cols-2">
++      <div>
++        <p className="font-bold text-ink">
++          Bosqichlarni <span className="text-teamA">to'g'ri tartibda</span> bosing:
++        </p>
++        <p className="text-sm text-ink-mute">
++          Xatolar: <b className={mistakes ? "text-rose-600" : ""}>{mistakes}</b>
++          {best ? <> · Rekord: {best}%</> : null}
++        </p>
++        <div className="mt-3 grid gap-2.5">
++          {left.map((c) => (
++            <button
++              key={c.id}
++              type="button"
++              onClick={() => pick(c.id)}
++              className={cn(
++                "fx-flip-in flex items-center gap-3 rounded-xl2 border-2 border-paper-line bg-white px-4 py-3 text-left font-bold text-ink shadow-card transition hover:-translate-y-0.5 hover:border-teamA hover:shadow-lift",
++                wrong === c.id && "fx-shake border-rose-400 bg-rose-50",
++              )}
++            >
++              <span className="text-2xl">{c.emoji}</span>
++              {c.text}
++            </button>
++          ))}
++        </div>
++      </div>
++
++      <ol className="surface space-y-2 p-4 [perspective:900px]">
++        {ORDER.map((c, k) => {
++          const placed = done.includes(c.id);
++          return (
++            <li
++              key={c.id}
++              className={cn(
++                "flex min-h-[52px] items-center gap-3 rounded-xl border-2 px-3 py-2 transition",
++                placed ? "fx-flip-in border-emerald-200 bg-emerald-50" : "border-dashed border-paper-line",
++              )}
++            >
++              <span
++                className={cn(
++                  "grid h-8 w-8 shrink-0 place-items-center rounded-lg font-mono text-sm font-bold",
++                  placed ? "bg-emerald-500 text-white" : "bg-paper text-ink-mute",
++                )}
++              >
++                {k + 1}
++              </span>
++              {placed ? (
++                <span className="font-bold text-ink">
++                  {c.emoji} {c.text}
++                </span>
++              ) : (
++                <span className="text-sm text-ink-mute">?</span>
++              )}
++            </li>
++          );
++        })}
++      </ol>
++    </div>
++  );
++}
+diff --git a/src/app/mashq/internet/test/page.tsx b/src/app/mashq/internet/test/page.tsx
+new file mode 100644
+index 0000000..a9643ab
+--- /dev/null
++++ b/src/app/mashq/internet/test/page.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import { PracticeQuiz } from "@/components/practice/PracticeQuiz";
++import { INTERNET_ITEMS } from "@/lib/practice/quiz/internet";
++
++export default function Test() {
++  return (
++    <PracticeQuiz
++      title="Internet sayohati — test"
++      emoji="🌐"
++      color="#1f6fd0"
++      intro="Internet, DNS, router, server va xavfsiz ulanish haqidagi bilimingizni sinang."
++      packId="mashq-internet"
++      items={INTERNET_ITEMS}
++    />
++  );
++}
+diff --git a/src/app/mashq/mantiq/page.tsx b/src/app/mashq/mantiq/page.tsx
+new file mode 100644
+index 0000000..5ffddcd
+--- /dev/null
++++ b/src/app/mashq/mantiq/page.tsx
+@@ -0,0 +1,497 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import { PracticeShell, ResultPanel, celebrate } from "@/components/practice/fx/PracticeShell";
++import { readRecord, saveRecord } from "@/lib/practice/record";
++import { sfx } from "@/lib/sound";
++import { cn } from "@/lib/utils";
++
++/**
++ * Mantiqiy elementlar — VA, YOKI, EMAS, XOR.
++ * 3D kalitlar, yonadigan simlar va chiroq; haqiqat jadvali; jumboqlar.
++ */
++
++const COLOR = "#0f9b8e";
++
++type Gate = "VA" | "YOKI" | "EMAS" | "XOR";
++
++const GATES: Record<Gate, { en: string; fn: (a: number, b: number) => number; rule: string; life: string; emoji: string }> = {
++  VA: {
++    en: "AND",
++    fn: (a, b) => a & b,
++    rule: "Ikkala kirish ham 1 bo'lsagina natija 1.",
++    life: "Seyf kalit VA maxfiy kod to'g'ri bo'lsagina ochiladi.",
++    emoji: "🔐",
++  },
++  YOKI: {
++    en: "OR",
++    fn: (a, b) => a | b,
++    rule: "Kamida bitta kirish 1 bo'lsa — natija 1.",
++    life: "Qo'ng'iroq oldingi YOKI orqa eshik tugmasi bosilsa jiringlaydi.",
++    emoji: "🔔",
++  },
++  EMAS: {
++    en: "NOT",
++    fn: (a) => (a ? 0 : 1),
++    rule: "Kirishning teskarisini beradi: 1 → 0, 0 → 1.",
++    life: "Ko'cha chirog'i: tashqari yorug' EMAS bo'lsa yonadi.",
++    emoji: "🌙",
++  },
++  XOR: {
++    en: "XOR",
++    fn: (a, b) => a ^ b,
++    rule: "Kirishlar har xil bo'lsa — 1, bir xil bo'lsa — 0.",
++    life: "Zinapoya chirog'i: pastki yoki yuqori kalitdan birini bossangiz holati o'zgaradi.",
++    emoji: "🪜",
++  },
++};
++
++type Tab = "lab" | "jumboq";
++const TABS = [
++  ["lab", "🔬", "Laboratoriya"],
++  ["jumboq", "🧠", "Jumboqlar"],
++] as const;
++
++export default function MantiqPage() {
++  const [tab, setTab] = useState<Tab>("lab");
++  return (
++    <PracticeShell
++      emoji="💡"
++      title="Mantiqiy elementlar"
++      intro="Kompyuter ichida milliardlab kichik «kalitlar» bor. Ular faqat 0 va 1 bilan VA, YOKI, EMAS amallarini bajaradi — barcha hisob-kitob shundan boshlanadi."
++      color={COLOR}
++      slug="mantiq"
++      packId="mashq-mantiq"
++      tabs={TABS}
++      tab={tab}
++      onTab={setTab}
++    >
++      {tab === "lab" ? <Lab /> : <Puzzles />}
++    </PracticeShell>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Sxema                                                              */
++/* ------------------------------------------------------------------ */
++
++function Switch3D({ label, on, onClick, disabled }: { label: string; on: boolean; onClick: () => void; disabled?: boolean }) {
++  return (
++    <button
++      type="button"
++      onClick={onClick}
++      disabled={disabled}
++      className="group flex flex-col items-center gap-1 disabled:opacity-40"
++      aria-label={`${label} = ${on ? 1 : 0}`}
++    >
++      <span className="relative h-20 w-14 rounded-xl bg-gradient-to-b from-slate-200 to-slate-300 shadow-[inset_0_-4px_0_rgba(0,0,0,.15),0_6px_14px_-6px_rgba(0,0,0,.5)] [perspective:300px]">
++        <span
++          className={cn(
++            "absolute inset-x-2 top-2 h-8 origin-bottom rounded-lg shadow-[0_4px_0_rgba(0,0,0,.25)] transition-transform duration-300",
++            on ? "bg-gradient-to-b from-emerald-400 to-emerald-600 [transform:rotateX(0deg)]" : "bg-gradient-to-b from-slate-500 to-slate-700 [transform:translateY(32px)_rotateX(180deg)]",
++          )}
++        />
++      </span>
++      <span className="rounded-md bg-slate-950/60 px-1.5 font-mono text-sm font-bold text-white">
++        {label} = <span className={on ? "text-emerald-300" : "text-slate-400"}>{on ? 1 : 0}</span>
++      </span>
++    </button>
++  );
++}
++
++function Lamp({ on }: { on: boolean }) {
++  return (
++    <div className="relative grid place-items-center">
++      {on ? <span className="fx-pulse-ring absolute h-20 w-20 rounded-full bg-amber-300/60" /> : null}
++      <span
++        className={cn(
++          "relative grid h-20 w-20 place-items-center rounded-full text-4xl transition-all duration-300",
++          on
++            ? "bg-[radial-gradient(circle_at_40%_35%,#fff7cc,#fbbf24_55%,#d97706)] shadow-[0_0_40px_14px_rgba(251,191,36,.65)]"
++            : "bg-[radial-gradient(circle_at_40%_35%,#f1f5f9,#94a3b8_60%,#64748b)] shadow-inner",
++        )}
++      >
++        💡
++      </span>
++      <span className="mt-1 rounded-md bg-slate-950/60 px-1.5 font-mono text-sm font-bold text-white">
++        Natija = <span className={on ? "text-amber-300" : "text-slate-400"}>{on ? 1 : 0}</span>
++      </span>
++    </div>
++  );
++}
++
++function Wire({ d, on }: { d: string; on: boolean }) {
++  return (
++    <>
++      <path d={d} fill="none" stroke={on ? "#fbbf24" : "#cbd5e1"} strokeWidth={7} strokeLinecap="round" />
++      {on ? <path d={d} fill="none" stroke="#fff7cc" strokeWidth={3} strokeLinecap="round" strokeDasharray="6 18" className="fx-dash" /> : null}
++    </>
++  );
++}
++
++function Circuit({
++  gate,
++  a,
++  b,
++  setA,
++  setB,
++}: {
++  gate: Gate;
++  a: number;
++  b: number;
++  setA: (v: number) => void;
++  setB: (v: number) => void;
++}) {
++  const single = gate === "EMAS";
++  const out = GATES[gate].fn(a, b);
++  return (
++    <div className="[perspective:1000px]">
++      <div className="relative mx-auto aspect-[2/1] w-full max-w-[560px] rounded-xl2 bg-gradient-to-br from-slate-800 to-slate-900 p-4 shadow-lift [transform:rotateX(14deg)]">
++        {/* plata naqshi */}
++        <div className="absolute inset-0 rounded-xl2 opacity-20 [background-image:radial-gradient(#5eead4_1px,transparent_1px)] [background-size:18px_18px]" />
++        <svg viewBox="0 0 560 280" className="absolute inset-0 h-full w-full" aria-hidden>
++          <Wire d={single ? "M95 140 H250" : "M95 80 H180 Q200 80 200 100 V118 H250"} on={!!a} />
++          {!single ? <Wire d="M95 200 H180 Q200 200 200 180 V162 H250" on={!!b} /> : null}
++          <Wire d="M350 140 H440" on={!!out} />
++        </svg>
++
++        <div className={cn("absolute left-[3%]", single ? "top-1/2 -translate-y-1/2" : "top-[4%]")}>
++          <Switch3D label="A" on={!!a} onClick={() => setA(a ? 0 : 1)} />
++        </div>
++        {!single ? (
++          <div className="absolute bottom-[4%] left-[3%]">
++            <Switch3D label="B" on={!!b} onClick={() => setB(b ? 0 : 1)} />
++          </div>
++        ) : null}
++
++        {/* element mikrosxemasi */}
++        <div className="absolute left-[44.6%] top-1/2 w-[18%] -translate-x-1/2 -translate-y-1/2">
++          <div
++            key={gate}
++            className="fx-pop relative rounded-xl bg-gradient-to-b from-slate-600 to-slate-700 px-2 py-4 text-center shadow-[0_8px_0_#1e293b,0_14px_24px_-8px_rgba(0,0,0,.7)]"
++          >
++            <span className="absolute -left-1.5 top-2 h-1.5 w-1.5 rounded-full bg-slate-400" />
++            <span className="block font-display text-xl font-extrabold text-white sm:text-2xl">{gate}</span>
++            <span className="block font-mono text-[10px] text-teal-300">{GATES[gate].en}</span>
++          </div>
++        </div>
++
++        <div className="absolute right-[3%] top-1/2 -translate-y-1/2">
++          <Lamp on={!!out} />
++        </div>
++      </div>
++    </div>
++  );
++}
++
++function TruthTable({ gate, a, b, onPick }: { gate: Gate; a: number; b: number; onPick?: (a: number, b: number) => void }) {
++  const rows = gate === "EMAS" ? [[0, 0], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
++  return (
++    <table className="w-full text-center font-mono text-lg">
++      <thead className="text-xs font-extrabold uppercase tracking-wide text-ink-mute">
++        <tr>
++          <th className="py-1.5">A</th>
++          {gate !== "EMAS" ? <th>B</th> : null}
++          <th>Natija</th>
++        </tr>
++      </thead>
++      <tbody>
++        {rows.map(([x, y]) => {
++          const cur = x === a && (gate === "EMAS" || y === b);
++          const r = GATES[gate].fn(x, y);
++          return (
++            <tr
++              key={`${x}${y}`}
++              onClick={() => onPick?.(x, y)}
++              className={cn("cursor-pointer transition", cur ? "bg-teal-50 font-bold text-ink" : "text-ink-soft hover:bg-paper")}
++            >
++              <td className="py-1.5">{x}</td>
++              {gate !== "EMAS" ? <td>{y}</td> : null}
++              <td className={r ? "text-amber-600" : ""}>{r}</td>
++            </tr>
++          );
++        })}
++      </tbody>
++    </table>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Laboratoriya                                                       */
++/* ------------------------------------------------------------------ */
++
++function Lab() {
++  const [gate, setGate] = useState<Gate>("VA");
++  const [a, setA] = useState(1);
++  const [b, setB] = useState(0);
++  const out = GATES[gate].fn(a, b);
++
++  useEffect(() => {
++    if (out) sfx.correct();
++    else sfx.key();
++  }, [out, a, b, gate]);
++
++  return (
++    <div>
++      <div className="flex flex-wrap gap-2">
++        {(Object.keys(GATES) as Gate[]).map((g) => (
++          <button
++            key={g}
++            type="button"
++            onClick={() => setGate(g)}
++            className={cn(
++              "rounded-xl px-4 py-2 font-extrabold transition",
++              gate === g ? "bg-[#0f9b8e] text-white shadow-card" : "border-2 border-paper-line bg-white text-ink hover:border-[#0f9b8e]",
++            )}
++          >
++            {GATES[g].emoji} {g} <span className="font-mono text-xs opacity-70">{GATES[g].en}</span>
++          </button>
++        ))}
++      </div>
++
++      <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
++        <div className="surface p-4 sm:p-6">
++          <Circuit gate={gate} a={a} b={b} setA={setA} setB={setB} />
++          <p className="mt-4 text-center text-sm text-ink-mute">Kalitlarni bosing yoki jadval qatorini tanlang.</p>
++        </div>
++        <div className="space-y-4">
++          <div className="surface p-4">
++            <h3 className="eyebrow mb-2">Haqiqat jadvali</h3>
++            <TruthTable
++              gate={gate}
++              a={a}
++              b={b}
++              onPick={(x, y) => {
++                setA(x);
++                setB(y);
++              }}
++            />
++          </div>
++          <div key={gate} className="surface fx-enter p-4">
++            <p className="font-extrabold text-ink">{GATES[gate].rule}</p>
++            <p className="mt-2 rounded-xl bg-teal-50 px-3 py-2 text-sm text-teal-950">
++              <b>{GATES[gate].emoji} Hayotda:</b> {GATES[gate].life}
++            </p>
++          </div>
++        </div>
++      </div>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Jumboqlar                                                          */
++/* ------------------------------------------------------------------ */
++
++type Puzzle =
++  | { kind: "inputs"; gate: Gate; need: 0 | 1; text: string; why: string }
++  | { kind: "which"; outputs: [number, number, number, number]; answer: Gate; text: string; why: string }
++  | { kind: "pick"; text: string; options: string[]; answer: string; why: string };
++
++const PUZZLES: Puzzle[] = [
++  { kind: "inputs", gate: "VA", need: 1, text: "Chiroqni yoqing!", why: "VA uchun ikkala kalit ham 1 bo'lishi kerak." },
++  { kind: "inputs", gate: "YOKI", need: 0, text: "Chiroqni o'chiring!", why: "YOKI faqat ikkala kirish 0 bo'lganda 0 beradi." },
++  { kind: "which", outputs: [0, 0, 0, 1], answer: "VA", text: "Bu jadval qaysi elementniki?", why: "Faqat 1 va 1 da natija 1 — bu VA." },
++  { kind: "pick", text: "1 YOKI 0 = ?", options: ["0", "1"], answer: "1", why: "YOKI uchun bitta 1 yetarli." },
++  { kind: "inputs", gate: "XOR", need: 1, text: "XOR bilan chiroqni yoqing!", why: "XOR kirishlar har xil bo'lganda 1 beradi: 0 va 1 yoki 1 va 0." },
++  {
++    kind: "pick",
++    text: "«Seyf kalit HAM, kod HAM to'g'ri bo'lsa ochiladi». Bu qaysi element?",
++    options: ["VA", "YOKI", "EMAS", "XOR"],
++    answer: "VA",
++    why: "Ikkala shart birdaniga kerak — VA.",
++  },
++  { kind: "which", outputs: [0, 1, 1, 1], answer: "YOKI", text: "Bu jadval qaysi elementniki?", why: "Faqat 0 va 0 da natija 0 — bu YOKI." },
++  { kind: "pick", text: "EMAS (1 VA 0) = ?", options: ["0", "1"], answer: "1", why: "1 VA 0 = 0, EMAS 0 = 1." },
++  { kind: "which", outputs: [0, 1, 1, 0], answer: "XOR", text: "Bu jadval qaysi elementniki?", why: "Har xil kirishlarda 1, bir xilda 0 — XOR." },
++  { kind: "inputs", gate: "EMAS", need: 1, text: "EMAS bilan chiroqni yoqing!", why: "EMAS teskarisini beradi: 0 kirsa, 1 chiqadi." },
++  { kind: "pick", text: "(1 XOR 1) YOKI 0 = ?", options: ["0", "1"], answer: "0", why: "1 XOR 1 = 0, keyin 0 YOKI 0 = 0." },
++  {
++    kind: "pick",
++    text: "«Yomg'ir yog'masa, sayrga chiqaman». Bu qaysi element?",
++    options: ["EMAS", "VA", "YOKI", "XOR"],
++    answer: "EMAS",
++    why: "Shartning teskarisi — EMAS: yomg'ir = 0 bo'lsa, sayr = 1.",
++  },
++];
++
++const RECORD_ID = "mantiq-jumboq";
++
++function Puzzles() {
++  const [k, setK] = useState(0);
++  const [a, setA] = useState(0);
++  const [b, setB] = useState(0);
++  const [tries, setTries] = useState(0);
++  const [firstTry, setFirstTry] = useState(0);
++  const [solved, setSolved] = useState(false);
++  const [wrong, setWrong] = useState(false);
++  const [best, setBest] = useState(0);
++  const [result, setResult] = useState<{ pct: number; record: boolean } | null>(null);
++
++  useEffect(() => setBest(readRecord(RECORD_ID)), []);
++
++  const p = PUZZLES[k];
++
++  const reset = () => {
++    setA(0);
++    setB(0);
++    setTries(0);
++    setSolved(false);
++    setWrong(false);
++  };
++
++  const answer = (ok: boolean) => {
++    if (solved) return;
++    if (ok) {
++      sfx.correct();
++      setSolved(true);
++      if (tries === 0) setFirstTry((n) => n + 1);
++    } else {
++      sfx.wrong();
++      setTries((t) => t + 1);
++      setWrong(true);
++      setTimeout(() => setWrong(false), 450);
++    }
++  };
++
++  const next = () => {
++    if (k + 1 >= PUZZLES.length) {
++      const pct = Math.round((firstTry / PUZZLES.length) * 100);
++      const record = saveRecord(RECORD_ID, pct);
++      if (record) celebrate([COLOR, "#fbbf24"]);
++      setBest(readRecord(RECORD_ID));
++      setResult({ pct, record });
++      return;
++    }
++    setK((v) => v + 1);
++    reset();
++  };
++
++  const tableRows = useMemo(() => [[0, 0], [0, 1], [1, 0], [1, 1]], []);
++
++  if (result) {
++    return (
++      <ResultPanel
++        score={result.pct}
++        best={best}
++        isRecord={result.record}
++        color={COLOR}
++        title="Jumboqlar yechildi!"
++        lines={[`Birinchi urinishda: ${firstTry} / ${PUZZLES.length}`]}
++        onRestart={() => {
++          setK(0);
++          setFirstTry(0);
++          setResult(null);
++          reset();
++        }}
++      />
++    );
++  }
++
++  return (
++    <div className="mx-auto max-w-3xl">
++      <div className="flex items-center gap-2">
++        {PUZZLES.map((_, i) => (
++          <span key={i} className={cn("h-2 flex-1 rounded-full", i < k ? "bg-[#0f9b8e]/50" : i === k ? "bg-[#0f9b8e]" : "bg-paper-line")} />
++        ))}
++      </div>
++      <p className="eyebrow mt-3">
++        Jumboq {k + 1} / {PUZZLES.length}
++        {best ? ` · Rekord ${best}%` : ""}
++      </p>
++
++      <div key={k} className={cn("surface fx-flip-in mt-2 p-5", wrong && "fx-shake")}>
++        <h2 className="text-2xl font-extrabold text-ink">{p.text}</h2>
++
++        {p.kind === "inputs" ? (
++          <>
++            <p className="mt-1 text-sm text-ink-mute">Kalitlarni sozlang, so'ng «Tekshirish»ni bosing.</p>
++            <div className="mt-4">
++              <Circuit gate={p.gate} a={a} b={b} setA={setA} setB={setB} />
++            </div>
++            {!solved ? (
++              <button
++                type="button"
++                onClick={() => answer(GATES[p.gate].fn(a, b) === p.need)}
++                className="mt-5 h-12 w-full rounded-xl font-extrabold text-white"
++                style={{ background: COLOR }}
++              >
++                Tekshirish
++              </button>
++            ) : null}
++          </>
++        ) : null}
++
++        {p.kind === "which" ? (
++          <>
++            <table className="mx-auto mt-4 w-64 text-center font-mono text-lg">
++              <thead className="text-xs font-extrabold uppercase text-ink-mute">
++                <tr>
++                  <th>A</th>
++                  <th>B</th>
++                  <th>?</th>
++                </tr>
++              </thead>
++              <tbody>
++                {tableRows.map(([x, y], i) => (
++                  <tr key={i} className="border-t border-paper-line">
++                    <td className="py-1">{x}</td>
++                    <td>{y}</td>
++                    <td className={cn("font-bold", p.outputs[i] ? "text-amber-600" : "text-ink-soft")}>{p.outputs[i]}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++            <div className="mt-4 grid grid-cols-3 gap-2">
++              {(["VA", "YOKI", "XOR"] as Gate[]).map((g) => (
++                <button
++                  key={g}
++                  type="button"
++                  disabled={solved}
++                  onClick={() => answer(g === p.answer)}
++                  className={cn(
++                    "rounded-xl border-2 py-3 font-extrabold transition",
++                    solved && g === p.answer ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-paper-line bg-white text-ink hover:border-[#0f9b8e]",
++                  )}
++                >
++                  {GATES[g].emoji} {g}
++                </button>
++              ))}
++            </div>
++          </>
++        ) : null}
++
++        {p.kind === "pick" ? (
++          <div className={cn("mt-4 grid gap-2", p.options.length > 2 ? "grid-cols-2" : "grid-cols-2")}>
++            {p.options.map((o) => (
++              <button
++                key={o}
++                type="button"
++                disabled={solved}
++                onClick={() => answer(o === p.answer)}
++                className={cn(
++                  "rounded-xl border-2 py-4 font-mono text-2xl font-bold transition",
++                  solved && o === p.answer ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-paper-line bg-white text-ink hover:border-[#0f9b8e]",
++                )}
++              >
++                {o}
++              </button>
++            ))}
++          </div>
++        ) : null}
++
++        {solved ? (
++          <div className="fx-enter mt-5 rounded-xl bg-emerald-50 p-4">
++            <p className="font-extrabold text-emerald-800">{tries === 0 ? "Zo'r! Birinchi urinishda 🎉" : "To'g'ri!"}</p>
++            <p className="mt-1 text-sm text-emerald-950">{p.why}</p>
++            <button type="button" onClick={next} className="mt-3 rounded-xl px-5 py-2.5 font-extrabold text-white" style={{ background: COLOR }}>
++              {k + 1 >= PUZZLES.length ? "Natija" : "Keyingi jumboq →"}
++            </button>
++          </div>
++        ) : tries > 0 ? (
++          <p className="mt-3 text-sm font-bold text-rose-600">Yana urinib ko'ring. Maslahat: {p.why.split(".")[0]}.</p>
++        ) : null}
++      </div>
++    </div>
++  );
++}
+diff --git a/src/app/mashq/mantiq/test/page.tsx b/src/app/mashq/mantiq/test/page.tsx
+new file mode 100644
+index 0000000..a9abf40
+--- /dev/null
++++ b/src/app/mashq/mantiq/test/page.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import { PracticeQuiz } from "@/components/practice/PracticeQuiz";
++import { MANTIQ_ITEMS } from "@/lib/practice/quiz/mantiq";
++
++export default function Test() {
++  return (
++    <PracticeQuiz
++      title="Mantiqiy elementlar — test"
++      emoji="💡"
++      color="#0f9b8e"
++      intro="VA, YOKI, EMAS, XOR va murakkab ifodalarni hisoblang."
++      packId="mashq-mantiq"
++      items={MANTIQ_ITEMS}
++    />
++  );
++}
+diff --git a/src/app/mashq/olchov/page.tsx b/src/app/mashq/olchov/page.tsx
+new file mode 100644
+index 0000000..7ecb301
+--- /dev/null
++++ b/src/app/mashq/olchov/page.tsx
+@@ -0,0 +1,454 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import { Box3D, Stage3D } from "@/components/practice/fx/Scene3D";
++import { PracticeShell, ResultPanel, celebrate } from "@/components/practice/fx/PracticeShell";
++import { BYTES, STEPS, UNITS, fmt, makePair, toBytes, type Pair, type Unit } from "@/lib/practice/olchov";
++import { readRecord, saveRecord } from "@/lib/practice/record";
++import { sfx } from "@/lib/sound";
++import { cn } from "@/lib/utils";
++
++/**
++ * Bit va baytlar — o'lchov birliklari zinapoyasi va «Qaysi katta?» o'yini.
++ */
++
++const COLOR = "#d2402f";
++
++type Tab = "zina" | "bit" | "oyin";
++const TABS = [
++  ["zina", "🪜", "Zinapoya"],
++  ["bit", "💡", "8 bit = 1 bayt"],
++  ["oyin", "⚡", "Qaysi katta?"],
++] as const;
++
++export default function OlchovPage() {
++  const [tab, setTab] = useState<Tab>("zina");
++  return (
++    <PracticeShell
++      emoji="📦"
++      title="Bit va baytlar"
++      intro="Fayl, rasm, film — hammasi bitlardan iborat. Har pog'ona oldingisidan 1024 marta katta. Zinapoyani bosib chiqing!"
++      color={COLOR}
++      slug="olchov"
++      packId="mashq-olchov"
++      tabs={TABS}
++      tab={tab}
++      onTab={setTab}
++    >
++      {tab === "zina" ? <Stairs /> : tab === "bit" ? <BitLab /> : <BiggerGame />}
++    </PracticeShell>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Zinapoya                                                           */
++/* ------------------------------------------------------------------ */
++
++function Stairs() {
++  const [sel, setSel] = useState(1);
++  const step = STEPS[sel];
++
++  return (
++    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
++      <div className="surface overflow-hidden bg-gradient-to-b from-rose-50 to-white">
++        <Stage3D
++          width={620}
++          height={300}
++          tiltX={60}
++          tiltZ={-38}
++          stageHeight={420}
++          lift={42}
++          overlay={STEPS.map((s, i) => ({
++            key: s.unit,
++            x: 70 + i * 96,
++            y: 230 - i * 32,
++            z: 14 + i * 22 + (i === sel ? 10 : 0),
++            node: (
++              <button
++                type="button"
++                onClick={() => setSel(i)}
++                className={cn("mb-1 block text-3xl transition", i === sel ? "fx-bob scale-125" : "opacity-70 hover:opacity-100")}
++                aria-label={s.nomi}
++              >
++                {s.emoji}
++              </button>
++            ),
++          }))}
++        >
++          <div className="absolute inset-0 rounded-[30px] bg-gradient-to-br from-slate-100 to-slate-200" />
++          {STEPS.map((s, i) => {
++            const x = 70 + i * 96;
++            const y = 230 - i * 32;
++            const h = 14 + i * 22;
++            const on = i === sel;
++            return (
++              <Box3D
++                key={s.unit}
++                x={x}
++                y={y}
++                w={78}
++                d={64}
++                h={on ? h + 10 : h}
++                color={s.rang}
++                glow={on}
++                top={<span className="font-display text-lg font-extrabold text-white drop-shadow">{s.unit}</span>}
++              />
++            );
++          })}
++        </Stage3D>
++        <div className="flex flex-wrap justify-center gap-1.5 px-4 pb-4">
++          {STEPS.map((s, i) => (
++            <button
++              key={s.unit}
++              type="button"
++              onClick={() => {
++                setSel(i);
++                sfx.key();
++              }}
++              className={cn(
++                "rounded-full px-3 py-1.5 text-sm font-extrabold transition",
++                i === sel ? "text-white shadow-card" : "bg-white text-ink-soft ring-1 ring-paper-line hover:bg-paper",
++              )}
++              style={i === sel ? { background: s.rang } : undefined}
++            >
++              {s.unit}
++            </button>
++          ))}
++        </div>
++      </div>
++
++      <div className="space-y-4">
++        <div key={sel} className="surface fx-flip-in p-5">
++          <div className="flex items-center gap-3">
++            <span className="grid h-14 w-14 place-items-center rounded-2xl text-3xl text-white shadow-card" style={{ background: step.rang }}>
++              {step.emoji}
++            </span>
++            <div>
++              <h2 className="text-2xl font-extrabold text-ink">{step.nomi}</h2>
++              <p className="font-mono font-bold" style={{ color: step.rang }}>
++                1 {step.unit} {step.teng}
++              </p>
++            </div>
++          </div>
++          <p className="mt-3 leading-relaxed text-ink-soft">{step.misol}</p>
++          <div className="mt-3 flex gap-2">
++            <button type="button" disabled={sel === 0} onClick={() => setSel(sel - 1)} className="flex-1 rounded-xl border-2 border-paper-line bg-white py-2 font-extrabold text-ink disabled:opacity-40">
++              ↓ Pastga
++            </button>
++            <button
++              type="button"
++              disabled={sel === STEPS.length - 1}
++              onClick={() => setSel(sel + 1)}
++              className="flex-1 rounded-xl py-2 font-extrabold text-white disabled:opacity-40"
++              style={{ background: COLOR }}
++            >
++              Yuqoriga ↑
++            </button>
++          </div>
++        </div>
++        <Converter />
++      </div>
++    </div>
++  );
++}
++
++function Converter() {
++  const [n, setN] = useState("1");
++  const [u, setU] = useState<Unit>("GB");
++  const bytes = toBytes(Number(n.replace(",", ".")) || 0, u);
++  return (
++    <div className="surface p-5">
++      <h3 className="eyebrow mb-2">O'tkazgich</h3>
++      <div className="flex gap-2">
++        <input
++          value={n}
++          onChange={(e) => setN(e.target.value)}
++          inputMode="decimal"
++          className="h-11 w-full rounded-xl border-2 border-paper-line bg-white px-3 font-mono text-lg text-ink outline-none focus:border-rose-400"
++        />
++        <select value={u} onChange={(e) => setU(e.target.value as Unit)} className="h-11 rounded-xl border-2 border-paper-line bg-white px-2 font-bold text-ink">
++          {UNITS.map((x) => (
++            <option key={x}>{x}</option>
++          ))}
++        </select>
++      </div>
++      <ul className="mt-3 space-y-1 font-mono text-sm">
++        {UNITS.map((x) => (
++          <li key={x} className={cn("flex justify-between rounded-lg px-2 py-1", x === u ? "bg-rose-50 font-bold text-ink" : "text-ink-soft")}>
++            <span>{fmt(bytes / BYTES[x])}</span>
++            <span>{x}</span>
++          </li>
++        ))}
++      </ul>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  8 bit = 1 bayt                                                     */
++/* ------------------------------------------------------------------ */
++
++function BitLab() {
++  const [bits, setBits] = useState([0, 1, 0, 0, 0, 0, 0, 1]); // «A»
++  const value = bits.reduce((acc, b) => acc * 2 + b, 0);
++  const ch = value >= 32 && value <= 126 ? String.fromCharCode(value) : null;
++
++  const toggle = (i: number) => {
++    sfx.key();
++    setBits((b) => b.map((v, k) => (k === i ? 1 - v : v)));
++  };
++
++  const setChar = (c: string) => {
++    const code = c.charCodeAt(0);
++    setBits(Array.from({ length: 8 }, (_, k) => (code >> (7 - k)) & 1));
++  };
++
++  return (
++    <div className="space-y-4">
++      <div className="surface p-5 sm:p-6">
++        <p className="text-center text-ink-soft">
++          Har bir chiroq — <b>1 bit</b>. 8 tasi birga — <b>1 bayt</b>. Chiroqlarni bosing!
++        </p>
++        <div className="mt-5 grid grid-cols-8 gap-1.5 sm:gap-3 [perspective:700px]">
++          {bits.map((b, i) => (
++            <button key={i} type="button" onClick={() => toggle(i)} className="flex flex-col items-center gap-1.5">
++              <span
++                className={cn(
++                  "grid aspect-square w-full max-w-[64px] place-items-center rounded-full text-xl transition-all duration-300 [transform-style:preserve-3d] sm:text-2xl",
++                  b
++                    ? "bg-[radial-gradient(circle_at_40%_35%,#fff7cc,#fbbf24_55%,#d97706)] shadow-[0_0_24px_6px_rgba(251,191,36,.55)] [transform:rotateY(360deg)]"
++                    : "bg-[radial-gradient(circle_at_40%_35%,#f1f5f9,#94a3b8_60%,#64748b)]",
++                )}
++              >
++                💡
++              </span>
++              <span className="font-mono text-lg font-bold text-ink">{b}</span>
++              <span className="font-mono text-[10px] text-ink-mute">{2 ** (7 - i)}</span>
++            </button>
++          ))}
++        </div>
++        <div className="mt-5 grid gap-3 sm:grid-cols-3">
++          <div className="rounded-xl2 bg-paper p-3 text-center">
++            <p className="eyebrow">Ikkilik</p>
++            <p className="font-mono text-xl font-bold text-ink">{bits.join("")}</p>
++          </div>
++          <div className="rounded-xl2 bg-paper p-3 text-center">
++            <p className="eyebrow">O'nlik son</p>
++            <p key={value} className="fx-pop font-mono text-xl font-bold text-ink">
++              {value}
++            </p>
++          </div>
++          <div className="rounded-xl2 p-3 text-center text-white" style={{ background: COLOR }}>
++            <p className="text-[11px] font-extrabold uppercase tracking-widest text-white/80">Harf (ASCII)</p>
++            <p key={ch ?? "-"} className="fx-pop font-mono text-2xl font-bold">
++              {ch ?? "—"}
++            </p>
++          </div>
++        </div>
++        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
++          <span className="text-sm font-bold text-ink-mute">Harfni tanlang:</span>
++          {"ABCGTZ!?".split("").map((c) => (
++            <button key={c} type="button" onClick={() => setChar(c)} className="h-9 w-9 rounded-lg border-2 border-paper-line bg-white font-mono font-bold text-ink hover:border-rose-400">
++              {c}
++            </button>
++          ))}
++        </div>
++      </div>
++      <p className="rounded-xl2 bg-amber-50 px-4 py-3 text-sm text-amber-950">
++        <b>💡 Shuning uchun:</b> 8 bit bilan 2⁸ = <b>256</b> xil holat yoziladi — 0 dan 255 gacha. «Salom» so'zi 5 harf = 5 bayt = 40 bit.
++      </p>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Qaysi katta?                                                       */
++/* ------------------------------------------------------------------ */
++
++const ROUNDS = 12;
++const SECONDS = 10;
++const RECORD_ID = "olchov-oyin";
++
++function BiggerGame() {
++  const [phase, setPhase] = useState<"start" | "play" | "end">("start");
++  const [round, setRound] = useState(0);
++  const [pair, setPair] = useState<Pair | null>(null);
++  const [time, setTime] = useState(SECONDS);
++  const [picked, setPicked] = useState<Pair["answer"] | "timeout" | null>(null);
++  const [right, setRight] = useState(0);
++  const [streak, setStreak] = useState(0);
++  const [best, setBest] = useState(0);
++  const [record, setRecord] = useState(false);
++
++  useEffect(() => setBest(readRecord(RECORD_ID)), []);
++
++  useEffect(() => {
++    if (phase !== "play" || picked) return;
++    if (time <= 0) {
++      setPicked("timeout");
++      setStreak(0);
++      sfx.wrong();
++      return;
++    }
++    const t = setTimeout(() => setTime((v) => v - 1), 1000);
++    return () => clearTimeout(t);
++  }, [phase, time, picked]);
++
++  const start = () => {
++    setRound(0);
++    setRight(0);
++    setStreak(0);
++    setPair(makePair());
++    setTime(SECONDS);
++    setPicked(null);
++    setRecord(false);
++    setPhase("play");
++  };
++
++  const choose = (a: Pair["answer"]) => {
++    if (!pair || picked) return;
++    setPicked(a);
++    if (a === pair.answer) {
++      sfx.correct();
++      setRight((r) => r + 1);
++      setStreak((s) => {
++        if ((s + 1) % 3 === 0) sfx.streak(Math.min(5, (s + 1) / 3 + 1));
++        return s + 1;
++      });
++    } else {
++      sfx.wrong();
++      setStreak(0);
++    }
++  };
++
++  const next = () => {
++    if (round + 1 >= ROUNDS) {
++      const pct = Math.round((right / ROUNDS) * 100);
++      const rec = saveRecord(RECORD_ID, pct);
++      setRecord(rec);
++      setBest(readRecord(RECORD_ID));
++      if (rec) celebrate([COLOR, "#fbbf24"]);
++      setPhase("end");
++      return;
++    }
++    setRound((r) => r + 1);
++    setPair(makePair());
++    setTime(SECONDS);
++    setPicked(null);
++  };
++
++  const explain = useMemo(() => {
++    if (!pair) return "";
++    const lb = toBytes(pair.left.n, pair.left.u);
++    const rb = toBytes(pair.right.n, pair.right.u);
++    const unit = BYTES[pair.left.u] < BYTES[pair.right.u] ? pair.left.u : pair.right.u;
++    return `${pair.left.n} ${pair.left.u} = ${fmt(lb / BYTES[unit])} ${unit},  ${pair.right.n} ${pair.right.u} = ${fmt(rb / BYTES[unit])} ${unit}`;
++  }, [pair]);
++
++  if (phase === "start") {
++    return (
++      <div className="surface mx-auto max-w-xl p-6 text-center">
++        <div className="fx-float text-6xl">⚖️</div>
++        <h2 className="mt-2 text-2xl font-extrabold text-ink">Qaysi biri katta?</h2>
++        <p className="mt-2 text-ink-soft">
++          {ROUNDS} ta savol, har biriga {SECONDS} soniya. Ehtiyot bo'ling: <b>1 KB = 1024 bayt</b>, 1000 emas!
++        </p>
++        {best ? <p className="mt-3 text-sm font-bold text-ink-mute">Rekord: {best}%</p> : null}
++        <button type="button" onClick={start} className="mt-5 rounded-xl px-8 py-3.5 text-lg font-extrabold text-white shadow-lift" style={{ background: COLOR }}>
++          ▶ Boshlash
++        </button>
++      </div>
++    );
++  }
++
++  if (phase === "end" || !pair) {
++    return (
++      <ResultPanel
++        score={Math.round((right / ROUNDS) * 100)}
++        best={best}
++        isRecord={record}
++        color={COLOR}
++        title="O'yin tugadi"
++        lines={[`To'g'ri: ${right} / ${ROUNDS}`]}
++        onRestart={start}
++      />
++    );
++  }
++
++  const card = (side: "left" | "right") => {
++    const s = pair[side];
++    const reveal = !!picked;
++    const win = pair.answer === side || pair.answer === "teng";
++    return (
++      <button
++        type="button"
++        onClick={() => choose(side)}
++        disabled={reveal}
++        className={cn(
++          "fx-flip-in rounded-xl2 border-2 bg-white px-4 py-8 text-center shadow-card transition",
++          !reveal && "hover:-translate-y-1 hover:border-rose-400 hover:shadow-lift",
++          reveal && win && "border-emerald-400 bg-emerald-50",
++          reveal && !win && "border-paper-line opacity-70",
++          reveal && picked === side && pair.answer !== side && "fx-shake border-rose-300 bg-rose-50",
++        )}
++        style={{ animationDelay: side === "right" ? "0.08s" : "0s" }}
++      >
++        <span className="block font-mono text-4xl font-bold text-ink sm:text-5xl">{fmt(s.n)}</span>
++        <span className="mt-1 block text-xl font-extrabold" style={{ color: STEPS[UNITS.indexOf(s.u)].rang }}>
++          {s.u}
++        </span>
++      </button>
++    );
++  };
++
++  return (
++    <div className="mx-auto max-w-2xl">
++      <div className="flex items-center justify-between text-sm font-bold text-ink-mute">
++        <span>
++          {round + 1} / {ROUNDS}
++        </span>
++        <span>
++          To'g'ri: <b className="text-ink">{right}</b>
++          {streak >= 3 ? <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-ink">🔥 {streak}</span> : null}
++        </span>
++      </div>
++      <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper-line">
++        <div
++          className="h-full rounded-full transition-[width] duration-1000 ease-linear"
++          style={{ width: `${(time / SECONDS) * 100}%`, background: time <= 3 ? "#ef4444" : COLOR }}
++        />
++      </div>
++
++      <div key={round} className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 [perspective:900px]">
++        {card("left")}
++        <button
++          type="button"
++          onClick={() => choose("teng")}
++          disabled={!!picked}
++          className={cn(
++            "grid h-14 w-14 place-items-center rounded-full border-2 font-display text-2xl font-extrabold transition sm:h-16 sm:w-16",
++            picked && pair.answer === "teng" ? "border-emerald-400 bg-emerald-50 text-emerald-700" : "border-paper-line bg-white text-ink hover:border-rose-400",
++          )}
++          title="Teng"
++        >
++          =
++        </button>
++        {card("right")}
++      </div>
++      <p className="mt-2 text-center text-xs font-bold text-ink-mute">Katta tomonni bosing yoki teng bo'lsa «=» ni</p>
++
++      {picked ? (
++        <div className="fx-enter mt-5 rounded-xl2 bg-paper p-4 text-center">
++          <p className={cn("font-extrabold", picked === pair.answer ? "text-emerald-700" : "text-rose-600")}>
++            {picked === "timeout" ? "⏰ Vaqt tugadi" : picked === pair.answer ? "To'g'ri! ✅" : "Xato ❌"}
++            {pair.answer === "teng" ? " — ular teng!" : ""}
++          </p>
++          <p className="mt-1 font-mono text-sm text-ink-soft">{explain}</p>
++          <button type="button" onClick={next} className="mt-3 rounded-xl px-6 py-2.5 font-extrabold text-white" style={{ background: COLOR }}>
++            {round + 1 >= ROUNDS ? "Natija" : "Keyingisi →"}
++          </button>
++        </div>
++      ) : null}
++    </div>
++  );
++}
+diff --git a/src/app/mashq/olchov/test/page.tsx b/src/app/mashq/olchov/test/page.tsx
+new file mode 100644
+index 0000000..4860e99
+--- /dev/null
++++ b/src/app/mashq/olchov/test/page.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import { PracticeQuiz } from "@/components/practice/PracticeQuiz";
++import { OLCHOV_ITEMS } from "@/lib/practice/quiz/olchov";
++
++export default function Test() {
++  return (
++    <PracticeQuiz
++      title="Bit va baytlar — test"
++      emoji="📦"
++      color="#d2402f"
++      intro="O'lchov birliklarini taqqoslang va bir-biriga o'tkazing."
++      packId="mashq-olchov"
++      items={OLCHOV_ITEMS}
++    />
++  );
++}
+diff --git a/src/app/mashq/page.tsx b/src/app/mashq/page.tsx
+index 2632d90..150ef55 100644
+--- a/src/app/mashq/page.tsx
++++ b/src/app/mashq/page.tsx
+@@ -58,7 +58,7 @@ export default function MashqPage() {
+                   className="relative flex h-28 items-center justify-center overflow-hidden"
+                   style={{ background: `linear-gradient(135deg, ${item.rang}1f, ${item.rang}06)` }}
+                 >
+-                  <span className="text-6xl opacity-90">{item.ikonka}</span>
++                  <span className={cn("text-6xl opacity-90", item.yangi && "fx-float")}>{item.ikonka}</span>
+ 
+                   <span
+                     className="absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white"
+@@ -67,6 +67,12 @@ export default function MashqPage() {
+                     <GraduationCap className="h-3 w-3" /> {item.grades}
+                   </span>
+ 
++                  {item.yangi ? (
++                    <span className="absolute left-3 top-3 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow">
++                      ✨ Yangi · 3D
++                    </span>
++                  ) : null}
++
+                   {!ready ? (
+                     <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                       Tez orada
+diff --git a/src/app/mashq/parol/page.tsx b/src/app/mashq/parol/page.tsx
+new file mode 100644
+index 0000000..51abccf
+--- /dev/null
++++ b/src/app/mashq/parol/page.tsx
+@@ -0,0 +1,509 @@
++"use client";
++
++import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
++import { Check, Eye, EyeOff, X } from "lucide-react";
++import { Box3D, Stage3D } from "@/components/practice/fx/Scene3D";
++import { PracticeShell, ResultPanel, celebrate } from "@/components/practice/fx/PracticeShell";
++import { DUEL_POOL, LEVEL_COLORS, LEVEL_NAMES, analyze, crackTime, type Analysis } from "@/lib/practice/parol";
++import { readRecord, saveRecord } from "@/lib/practice/record";
++import { sfx } from "@/lib/sound";
++import { cn, shuffle } from "@/lib/utils";
++
++/**
++ * Parol qal'asi — parol qanchalik kuchli bo'lsa, qal'a shunchalik baland.
++ */
++
++const COLOR = "#7a3fd0";
++
++type Tab = "qala" | "topshiriq" | "duel";
++const TABS = [
++  ["qala", "🏰", "Qal'a"],
++  ["topshiriq", "🎯", "Topshiriqlar"],
++  ["duel", "⚔️", "Bellashuv"],
++] as const;
++
++export default function ParolPage() {
++  const [tab, setTab] = useState<Tab>("qala");
++  return (
++    <PracticeShell
++      emoji="🏰"
++      title="Parol qal'asi"
++      intro="Parol — hisobingiz qal'asining devori. Yozing va qal'a qanday ko'tarilishini kuzating. Haqiqiy parolingizni yozmang!"
++      color={COLOR}
++      slug="parol"
++      packId="mashq-parol"
++      tabs={TABS}
++      tab={tab}
++      onTab={setTab}
++    >
++      {tab === "qala" ? <CastleLab /> : tab === "topshiriq" ? <Challenges /> : <Duel />}
++    </PracticeShell>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  3D qal'a                                                           */
++/* ------------------------------------------------------------------ */
++
++function Castle({ level, typing }: { level: number; typing: boolean }) {
++  const stone = "#a8a29e";
++  const wallH = 8 + level * 9;
++  const towerH = 16 + level * 16;
++  const color = LEVEL_COLORS[level];
++  const W = 420;
++  const D = 300;
++  const cx = W / 2;
++  const cy = D / 2;
++  const s = 120; // qal'a yarim o'lchami
++
++  return (
++    <Stage3D
++      width={W}
++      height={D}
++      tiltX={58}
++      tiltZ={-32}
++      stageHeight={390}
++      lift={40}
++      overlay={[
++        ...(level === 5 ? [{ key: "flag", x: cx, y: cy, z: towerH + 26, node: <span className="fx-pop block text-4xl">🚩</span> }] : []),
++        {
++          key: "robot",
++          x: cx - s - 30,
++          y: cy + s + 20,
++          node: (
++            <div className="flex flex-col items-center">
++              <span
++                className={cn(
++                  "mb-1 whitespace-nowrap rounded-xl bg-white px-2 py-1 text-[11px] font-extrabold shadow-card",
++                  level <= 1 ? "text-rose-600" : level >= 4 ? "text-emerald-700" : "text-ink",
++                )}
++              >
++                {!typing ? "Parol kutyapman…" : level <= 1 ? "Oson! Buzdim 😈" : level <= 3 ? "Hmm… vaqt kerak" : "Iloji yo'q 😵"}
++              </span>
++              <span className={cn("text-4xl", level <= 1 && typing ? "fx-bob" : "")}>🤖</span>
++            </div>
++          ),
++        },
++      ]}
++    >
++      <div className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-lime-200 via-emerald-100 to-lime-100" />
++      {/* xandaq */}
++      <div
++        className="absolute rounded-[26px] border-[10px] transition-colors duration-500"
++        style={{ left: cx - s - 26, top: cy - s - 26, width: (s + 26) * 2, height: (s + 26) * 2, borderColor: level >= 3 ? "#38bdf8" : "#cbd5e1" }}
++      />
++
++      {/* devorlar */}
++      <Box3D x={cx} y={cy - s} w={s * 2} d={14} h={wallH} color={stone} />
++      <Box3D x={cx} y={cy + s} w={s * 2} d={14} h={wallH} color={stone} />
++      <Box3D x={cx - s} y={cy} w={14} d={s * 2} h={wallH} color={stone} />
++      <Box3D x={cx + s} y={cy} w={14} d={s * 2} h={wallH} color={stone} />
++
++      {/* minoralar */}
++      {[
++        [cx - s, cy - s],
++        [cx + s, cy - s],
++        [cx - s, cy + s],
++        [cx + s, cy + s],
++      ].map(([x, y]) => (
++        <Box3D key={`${x}-${y}`} x={x} y={y} w={34} d={34} h={towerH} color={shade2(stone, level)} />
++      ))}
++
++      {/* markaziy minora — 3-darajadan */}
++      <Box3D
++        x={cx}
++        y={cy}
++        w={60}
++        d={60}
++        h={level >= 3 ? towerH + 26 : 2}
++        color={color}
++        glow={level === 5}
++        style={{ opacity: level >= 3 ? 1 : 0, transition: "opacity .5s" }}
++      />
++    </Stage3D>
++  );
++}
++
++function shade2(stone: string, level: number) {
++  return level >= 4 ? "#8b8580" : stone;
++}
++
++function Meter({ a }: { a: Analysis }) {
++  return (
++    <div>
++      <div className="flex items-center justify-between text-sm font-extrabold">
++        <span style={{ color: LEVEL_COLORS[a.level] }}>{a.length ? LEVEL_NAMES[a.level] : "—"}</span>
++        <span className="font-mono text-ink-mute">{Math.round(a.bits)} bit</span>
++      </div>
++      <div className="mt-1.5 grid grid-cols-6 gap-1">
++        {LEVEL_NAMES.map((_, k) => (
++          <span
++            key={k}
++            className="h-2.5 rounded-full transition-colors duration-300"
++            style={{ background: a.length && k <= a.level ? LEVEL_COLORS[a.level] : "#e2e8f0" }}
++          />
++        ))}
++      </div>
++    </div>
++  );
++}
++
++function Rule({ ok, children }: { ok: boolean; children: ReactNode }) {
++  return (
++    <li className={cn("flex items-center gap-2 text-sm font-bold transition", ok ? "text-emerald-700" : "text-ink-mute")}>
++      <span
++        className={cn(
++          "grid h-5 w-5 shrink-0 place-items-center rounded-full transition",
++          ok ? "fx-pop bg-emerald-500 text-white" : "bg-paper text-ink-mute",
++        )}
++      >
++        {ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3 w-3" />}
++      </span>
++      {children}
++    </li>
++  );
++}
++
++function PasswordInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
++  const [show, setShow] = useState(true);
++  return (
++    <div className="relative">
++      <input
++        value={value}
++        onChange={(e) => onChange(e.target.value)}
++        type={show ? "text" : "password"}
++        autoComplete="off"
++        spellCheck={false}
++        maxLength={64}
++        placeholder={placeholder ?? "Parol yozing…"}
++        className="h-14 w-full rounded-xl2 border-2 border-paper-line bg-white px-4 pr-12 font-mono text-xl text-ink outline-none focus:border-[#7a3fd0] focus:ring-4 focus:ring-[#7a3fd0]/15"
++      />
++      <button
++        type="button"
++        onClick={() => setShow((v) => !v)}
++        className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-mute hover:bg-paper"
++        aria-label={show ? "Yashirish" : "Ko'rsatish"}
++      >
++        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
++      </button>
++    </div>
++  );
++}
++
++function CastleLab() {
++  const [pw, setPw] = useState("");
++  const a = useMemo(() => analyze(pw), [pw]);
++  const [prevLevel, setPrevLevel] = useState(0);
++
++  useEffect(() => {
++    if (a.level > prevLevel && pw) sfx.streak(a.level);
++    setPrevLevel(a.level);
++    // faqat daraja o'zgarganda
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [a.level]);
++
++  return (
++    <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
++      <div className="surface space-y-4 p-5">
++        <PasswordInput value={pw} onChange={setPw} />
++        <Meter a={a} />
++        <div className="rounded-xl2 p-4 text-center text-white transition-colors duration-500" style={{ background: pw ? LEVEL_COLORS[a.level] : "#94a3b8" }}>
++          <p className="text-xs font-extrabold uppercase tracking-widest text-white/80">Kompyuter buzishi uchun</p>
++          <p key={crackTime(a.seconds)} className="fx-pop mt-0.5 text-2xl font-extrabold">
++            {pw ? crackTime(a.seconds) : "—"}
++          </p>
++          <p className="mt-0.5 text-[11px] text-white/80">soniyasiga 10 milliard urinish</p>
++        </div>
++        <ul className="grid gap-1.5 sm:grid-cols-2">
++          <Rule ok={a.length >= 12}>12 va undan ko'p belgi</Rule>
++          <Rule ok={a.lower && a.upper}>Katta va kichik harf</Rule>
++          <Rule ok={a.digit}>Raqam</Rule>
++          <Rule ok={a.symbol}>Belgi: ! # - _ .</Rule>
++          <Rule ok={!!pw && !a.common}>Mashhur parol emas</Rule>
++          <Rule ok={!!pw && !a.pattern}>123, aaa, qwe yo'q</Rule>
++        </ul>
++        <div className="rounded-xl bg-violet-50 px-3.5 py-3 text-sm text-violet-950">
++          <b>💡 Sir:</b> eng yaxshi parol — <b>parol-ibora</b>: 3–4 ta tasodifiy so'z. Masalan{" "}
++          <button type="button" onClick={() => setPw("Olma!Daryo7-Kitob")} className="font-mono font-bold underline decoration-dotted">
++            Olma!Daryo7-Kitob
++          </button>
++          . Eslab qolish oson, buzish — ming yillar.
++        </div>
++      </div>
++
++      <div className="surface overflow-hidden bg-gradient-to-b from-sky-100 to-white">
++        <Castle level={pw ? a.level : 0} typing={!!pw} />
++        <p className="px-5 pb-4 text-center text-sm text-ink-mute">
++          Har bir qo'shimcha belgi buzish vaqtini o'nlab marta oshiradi — <b className="text-ink">uzunlik eng muhim!</b>
++        </p>
++      </div>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Topshiriqlar                                                       */
++/* ------------------------------------------------------------------ */
++
++const TASKS: { title: string; hint: string; check: (pw: string, a: Analysis) => boolean }[] = [
++  { title: "Kamida 8 ta belgi", hint: "Uzunlik — qal'aning poydevori.", check: (_, a) => a.length >= 8 },
++  { title: "Katta va kichik harf bo'lsin", hint: "Masalan: Kitob", check: (_, a) => a.length >= 8 && a.lower && a.upper },
++  { title: "Raqam ham qo'shing", hint: "Masalan: Kitob42…", check: (_, a) => a.length >= 8 && a.lower && a.upper && a.digit },
++  { title: "Belgi ham qo'shing (! # - _ .)", hint: "Masalan: Kitob42!", check: (_, a) => a.lower && a.upper && a.digit && a.symbol && a.length >= 8 },
++  {
++    title: "12+ belgi va «Kuchli» daraja",
++    hint: "Mashhur so'z va 123 ishlatmang.",
++    check: (_, a) => a.length >= 12 && a.level >= 4 && !a.common,
++  },
++  {
++    title: "Parol-ibora: 3 ta so'z, chiziqcha bilan, 16+ belgi",
++    hint: "Masalan: Bulut-Archa-Velosiped",
++    check: (pw) => pw.length >= 16 && pw.split(/[-_. ]/).filter((w) => /[A-Za-z']{3,}/.test(w)).length >= 3,
++  },
++];
++
++const TASK_RECORD = "parol-topshiriq";
++
++function Challenges() {
++  const [k, setK] = useState(0);
++  const [pw, setPw] = useState("");
++  const [best, setBest] = useState(0);
++  const a = useMemo(() => analyze(pw), [pw]);
++  const task = TASKS[k];
++  const ok = task ? task.check(pw, a) : false;
++
++  useEffect(() => setBest(readRecord(TASK_RECORD)), []);
++  useEffect(() => {
++    if (ok) sfx.correct();
++  }, [ok]);
++
++  const next = () => {
++    const done = k + 1;
++    const pct = Math.round((done / TASKS.length) * 100);
++    if (saveRecord(TASK_RECORD, pct) && done === TASKS.length) celebrate();
++    setBest(readRecord(TASK_RECORD));
++    setK(done);
++    setPw("");
++  };
++
++  if (!task) {
++    return (
++      <ResultPanel
++        score={100}
++        best={best}
++        isRecord={false}
++        color={COLOR}
++        title="Hamma topshiriq bajarildi!"
++        lines={["Siz endi kuchli parol yaratishni bilasiz.", "Muhim hisoblarda ikki bosqichli tasdiqlashni (2FA) ham yoqing."]}
++        onRestart={() => {
++          setK(0);
++          setPw("");
++        }}
++      />
++    );
++  }
++
++  return (
++    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
++      <ol className="surface space-y-1.5 p-3">
++        {TASKS.map((t, i) => (
++          <li
++            key={t.title}
++            className={cn(
++              "flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold",
++              i === k ? "bg-violet-50 text-ink" : i < k ? "text-emerald-700" : "text-ink-mute",
++            )}
++          >
++            <span
++              className={cn(
++                "grid h-6 w-6 shrink-0 place-items-center rounded-lg text-xs",
++                i < k ? "bg-emerald-500 text-white" : i === k ? "bg-[#7a3fd0] text-white" : "bg-paper",
++              )}
++            >
++              {i < k ? "✓" : i + 1}
++            </span>
++            {t.title}
++          </li>
++        ))}
++      </ol>
++
++      <div className="surface p-5">
++        <p className="eyebrow">
++          {k + 1}-topshiriq / {TASKS.length}
++          {best ? ` · Rekord: ${best}%` : ""}
++        </p>
++        <h2 key={k} className="fx-enter mt-1 text-2xl font-extrabold text-ink">
++          {task.title}
++        </h2>
++        <p className="mt-1 text-sm text-ink-mute">{task.hint}</p>
++        <div className="mt-4">
++          <PasswordInput value={pw} onChange={setPw} />
++        </div>
++        <div className="mt-3">
++          <Meter a={a} />
++        </div>
++        <p className="mt-2 text-sm text-ink-soft">
++          Buzish vaqti: <b>{pw ? crackTime(a.seconds) : "—"}</b>
++        </p>
++        <button
++          type="button"
++          disabled={!ok}
++          onClick={next}
++          className={cn(
++            "mt-4 h-12 w-full rounded-xl font-extrabold text-white transition",
++            ok ? "fx-pop bg-emerald-600 hover:bg-emerald-700" : "bg-slate-300",
++          )}
++        >
++          {ok ? "✓ Bajarildi — keyingisi" : "Shartni bajaring"}
++        </button>
++      </div>
++    </div>
++  );
++}
++
++/* ------------------------------------------------------------------ */
++/*  Bellashuv: qaysi biri kuchliroq?                                   */
++/* ------------------------------------------------------------------ */
++
++const ROUNDS = 10;
++const DUEL_RECORD = "parol-duel";
++
++function makePairs(): [string, string][] {
++  const scored = DUEL_POOL.map((p) => ({ p, bits: analyze(p).bits }));
++  const out: [string, string][] = [];
++  let guard = 0;
++  while (out.length < ROUNDS && guard < 500) {
++    guard += 1;
++    const [x, y] = shuffle(scored).slice(0, 2);
++    if (Math.abs(x.bits - y.bits) < 12) continue;
++    if (out.some(([a, b]) => (a === x.p && b === y.p) || (a === y.p && b === x.p))) continue;
++    out.push([x.p, y.p]);
++  }
++  return out;
++}
++
++function Duel() {
++  const [pairs, setPairs] = useState<[string, string][]>([]);
++  const [round, setRound] = useState(0);
++  const [picked, setPicked] = useState<string | null>(null);
++  const [score, setScore] = useState(0);
++  const [result, setResult] = useState<{ pct: number; record: boolean } | null>(null);
++  const [best, setBest] = useState(0);
++
++  useEffect(() => {
++    setPairs(makePairs());
++    setBest(readRecord(DUEL_RECORD));
++  }, []);
++
++  const pair = pairs[round];
++  if (!pair && !result) return <p className="py-10 text-center text-ink-mute">Tayyorlanmoqda…</p>;
++
++  const strong = pair ? (analyze(pair[0]).bits >= analyze(pair[1]).bits ? pair[0] : pair[1]) : "";
++
++  const choose = (p: string) => {
++    if (picked) return;
++    setPicked(p);
++    const right = p === strong;
++    if (right) {
++      sfx.correct();
++      setScore((s) => s + 1);
++    } else sfx.wrong();
++  };
++
++  const next = () => {
++    if (round + 1 >= pairs.length) {
++      const pct = Math.round((score / pairs.length) * 100);
++      const record = saveRecord(DUEL_RECORD, pct);
++      if (record) celebrate();
++      setBest(readRecord(DUEL_RECORD));
++      setResult({ pct, record });
++      return;
++    }
++    setRound((r) => r + 1);
++    setPicked(null);
++  };
++
++  if (result) {
++    return (
++      <ResultPanel
++        score={result.pct}
++        best={best}
++        isRecord={result.record}
++        color={COLOR}
++        title="Bellashuv tugadi"
++        lines={[`To'g'ri: ${score} / ${pairs.length}`]}
++        onRestart={() => {
++          setPairs(makePairs());
++          setRound(0);
++          setScore(0);
++          setPicked(null);
++          setResult(null);
++        }}
++      />
++    );
++  }
++
++  return (
++    <div className="mx-auto max-w-3xl">
++      <div className="flex items-center justify-between text-sm font-bold text-ink-mute">
++        <span>
++          Raund {round + 1} / {pairs.length}
++        </span>
++        <span>
++          Ochko: <b className="text-ink">{score}</b>
++          {best ? ` · Rekord ${best}%` : ""}
++        </span>
++      </div>
++      <h2 className="mt-2 text-center text-2xl font-extrabold text-ink">Qaysi parol kuchliroq?</h2>
++      <div key={round} className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
++        {pair.map((p, idx) => {
++          const a = analyze(p);
++          const reveal = !!picked;
++          const win = p === strong;
++          return (
++            <Fragment key={p}>
++              {idx === 1 ? (
++                <span className="text-center font-display text-3xl font-extrabold text-ink-mute">
++                  VS
++                </span>
++              ) : null}
++              <button
++                type="button"
++                onClick={() => choose(p)}
++                disabled={reveal}
++                className={cn(
++                  "fx-flip-in group rounded-xl2 border-2 bg-white p-5 text-center shadow-card transition [transform-style:preserve-3d]",
++                  !reveal && "hover:-translate-y-1 hover:border-[#7a3fd0] hover:shadow-lift",
++                  reveal && win && "border-emerald-400 bg-emerald-50",
++                  reveal && !win && "border-rose-200 bg-rose-50/60 opacity-80",
++                  reveal && picked === p && !win && "fx-shake",
++                )}
++                style={{ animationDelay: `${idx * 0.08}s` }}
++              >
++                <span className="block break-all font-mono text-xl font-bold text-ink">{p}</span>
++                {reveal ? (
++                  <span className="fx-enter mt-2 block text-sm">
++                    <b style={{ color: LEVEL_COLORS[a.level] }}>{LEVEL_NAMES[a.level]}</b>
++                    <span className="block text-ink-mute">buzish: {crackTime(a.seconds)}</span>
++                  </span>
++                ) : (
++                  <span className="mt-2 block text-xs font-bold text-ink-mute">Tanlash uchun bosing</span>
++                )}
++              </button>
++            </Fragment>
++          );
++        })}
++      </div>
++      {picked ? (
++        <div className="fx-enter mt-5 text-center">
++          <p className={cn("font-extrabold", picked === strong ? "text-emerald-700" : "text-rose-600")}>
++            {picked === strong ? "To'g'ri! 🎉" : "Afsus — ikkinchisi kuchliroq edi."}
++          </p>
++          <button type="button" onClick={next} className="mt-3 rounded-xl bg-[#7a3fd0] px-6 py-3 font-extrabold text-white hover:opacity-95">
++            {round + 1 >= pairs.length ? "Natijani ko'rish" : "Keyingi raund →"}
++          </button>
++        </div>
++      ) : null}
++    </div>
++  );
++}
+diff --git a/src/app/mashq/parol/test/page.tsx b/src/app/mashq/parol/test/page.tsx
+new file mode 100644
+index 0000000..128b858
+--- /dev/null
++++ b/src/app/mashq/parol/test/page.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import { PracticeQuiz } from "@/components/practice/PracticeQuiz";
++import { PAROL_ITEMS } from "@/lib/practice/quiz/parol";
++
++export default function Test() {
++  return (
++    <PracticeQuiz
++      title="Parol xavfsizligi — test"
++      emoji="🏰"
++      color="#7a3fd0"
++      intro="Kuchli parol, 2FA va firibgarlardan himoyalanish bo'yicha savollar."
++      packId="mashq-parol"
++      items={PAROL_ITEMS}
++    />
++  );
++}
+diff --git a/src/components/practice/fx/PracticeShell.tsx b/src/components/practice/fx/PracticeShell.tsx
+new file mode 100644
+index 0000000..eba781d
+--- /dev/null
++++ b/src/components/practice/fx/PracticeShell.tsx
+@@ -0,0 +1,165 @@
++"use client";
++
++import Link from "next/link";
++import type { ReactNode } from "react";
++import { ArrowLeft, ClipboardCheck, Swords } from "lucide-react";
++import { SiteHeader } from "@/components/SiteHeader";
++import { cn } from "@/lib/utils";
++
++/**
++ * Yangi mashqlar uchun umumiy ramka: sarlavha, bo'limlar (tablar),
++ * test va sinf musobaqasi havolalari.
++ */
++export function PracticeShell<T extends string>({
++  emoji,
++  title,
++  intro,
++  color,
++  slug,
++  packId,
++  tabs,
++  tab,
++  onTab,
++  children,
++}: {
++  emoji: string;
++  title: string;
++  intro: string;
++  color: string;
++  /** /mashq/<slug>/test sahifasi uchun. */
++  slug: string;
++  /** Sinf musobaqasi uchun savol paketi. */
++  packId: string;
++  tabs: readonly (readonly [T, string, string])[];
++  tab: T;
++  onTab: (t: T) => void;
++  children: ReactNode;
++}) {
++  return (
++    <div className="min-h-dvh">
++      <SiteHeader />
++      <main className="mx-auto max-w-5xl px-4 py-6">
++        <Link href="/mashq" className="link-quiet mb-4 inline-flex items-center gap-1.5 text-sm font-bold">
++          <ArrowLeft className="h-4 w-4" /> Mashqlar
++        </Link>
++
++        <div className="flex flex-wrap items-end justify-between gap-3">
++          <div className="min-w-0">
++            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
++              <span className="fx-bob inline-block" aria-hidden>
++                {emoji}
++              </span>{" "}
++              {title}
++            </h1>
++            <p className="mt-1 max-w-2xl text-pretty text-ink-mute">{intro}</p>
++          </div>
++          <div className="flex flex-wrap gap-2">
++            <Link
++              href={`/mashq/${slug}/test`}
++              className="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-extrabold text-white shadow-card hover:opacity-95"
++              style={{ background: color }}
++            >
++              <ClipboardCheck className="h-4 w-4" /> Test
++            </Link>
++            <Link
++              href={`/yomgir?pack=${packId}`}
++              className="flex items-center gap-1.5 rounded-xl border-2 border-paper-line bg-white px-3.5 py-2 text-sm font-extrabold text-ink hover:bg-paper"
++              title="Butun sinf bilan musobaqa"
++            >
++              <Swords className="h-4 w-4" /> Musobaqa
++            </Link>
++          </div>
++        </div>
++
++        <div
++          className="mt-5 grid gap-2 rounded-xl2 bg-paper p-1.5"
++          style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
++        >
++          {tabs.map(([id, icon, label]) => (
++            <button
++              key={id}
++              type="button"
++              onClick={() => onTab(id)}
++              className={cn(
++                "flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm font-extrabold transition",
++                tab === id ? "bg-white text-ink shadow-card" : "text-ink-mute hover:text-ink",
++              )}
++            >
++              <span aria-hidden>{icon}</span> {label}
++            </button>
++          ))}
++        </div>
++
++        <div key={tab} className="fx-enter mt-5">
++          {children}
++        </div>
++      </main>
++    </div>
++  );
++}
++
++/** Natija oynasi: foiz, rekord, qayta boshlash. */
++export function ResultPanel({
++  score,
++  best,
++  isRecord,
++  color,
++  title,
++  lines,
++  onRestart,
++  extra,
++}: {
++  score: number;
++  best: number;
++  isRecord: boolean;
++  color: string;
++  title: string;
++  lines?: string[];
++  onRestart: () => void;
++  extra?: ReactNode;
++}) {
++  const medal = score >= 90 ? "🏆" : score >= 70 ? "🥈" : score >= 40 ? "🥉" : "💪";
++  return (
++    <div className="surface fx-enter mx-auto max-w-xl p-6 text-center">
++      <div className="fx-medal mx-auto text-6xl" aria-hidden>
++        {medal}
++      </div>
++      <h2 className="mt-2 text-2xl font-extrabold text-ink">{title}</h2>
++      <div className="mt-3 font-mono text-5xl font-bold tabular-nums" style={{ color }}>
++        {score}%
++      </div>
++      {isRecord ? (
++        <p className="mt-2 inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-900">
++          ⭐ Yangi rekord!
++        </p>
++      ) : best ? (
++        <p className="mt-2 text-sm font-bold text-ink-mute">Rekord: {best}%</p>
++      ) : null}
++      {lines?.length ? (
++        <ul className="mt-4 space-y-1 text-sm text-ink-soft">
++          {lines.map((l) => (
++            <li key={l}>{l}</li>
++          ))}
++        </ul>
++      ) : null}
++      {extra}
++      <button
++        type="button"
++        onClick={onRestart}
++        className="mt-5 rounded-xl px-5 py-3 font-extrabold text-white shadow-card hover:opacity-95"
++        style={{ background: color }}
++      >
++        Qaytadan o'ynash
++      </button>
++    </div>
++  );
++}
++
++/** Yangi rekordda konfetti — kutubxona faqat kerak bo'lganda yuklanadi. */
++export function celebrate(colors?: string[]) {
++  if (typeof window === "undefined") return;
++  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
++  void import("canvas-confetti").then(({ default: confetti }) =>
++    confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 }, colors }),
++  );
++}
+diff --git a/src/components/practice/fx/Scene3D.tsx b/src/components/practice/fx/Scene3D.tsx
+new file mode 100644
+index 0000000..bf5ef35
+--- /dev/null
++++ b/src/components/practice/fx/Scene3D.tsx
+@@ -0,0 +1,231 @@
++"use client";
++
++import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
++import { cn } from "@/lib/utils";
++
++export interface OverlayItem {
++  key: string;
++  /** Tekislikdagi nuqta (px) va balandlik. */
++  x: number;
++  y: number;
++  z?: number;
++  node: ReactNode;
++  /** Joy o'zgarganda silliq ko'chish davomiyligi (soniya). */
++  move?: number;
++}
++
++const PERSPECTIVE = 1200;
++
++/**
++ * Yengil 3D sahna — faqat CSS transform (videokarta bajaradi, JavaScript
++ * kutubxonasi yo'q). Sichqoncha bilan biroz buriladi; telefonda va
++ * «harakatni kamaytirish» yoqilgan bo'lsa — qimirlamaydi.
++ *
++ * Yozuvlar (`overlay`) 3D ichida emas, ustidagi tekis qatlamda chiziladi:
++ * 3D nuqtaning ekrandagi joyi hisoblanadi. Shuning uchun ular hech qachon
++ * binolar ichiga kirib qolmaydi va doim o'qiladi.
++ */
++export function Stage3D({
++  width,
++  height,
++  tiltX = 55,
++  tiltZ = -28,
++  stageHeight,
++  lift = 0,
++  overlay,
++  className,
++  children,
++}: {
++  /** Tekislik o'lchami (px). Kichik ekranda avtomatik kichrayadi. */
++  width: number;
++  height: number;
++  tiltX?: number;
++  tiltZ?: number;
++  /** Sahna balandligi (px). Standart — tekislik balandligidan biroz katta. */
++  stageHeight?: number;
++  /** Tekislikni pastga surish (px) — baland binolar tepada kesilmasin. */
++  lift?: number;
++  overlay?: OverlayItem[];
++  className?: string;
++  children: ReactNode;
++}) {
++  const box = useRef<HTMLDivElement>(null);
++  const plane = useRef<HTMLDivElement>(null);
++  const [boxW, setBoxW] = useState(width);
++  const [tilt, setTilt] = useState({ x: tiltX, z: tiltZ });
++  const H = stageHeight ?? Math.round(height * 1.05);
++  const scale = Math.min(1, boxW / (width * 1.08));
++
++  // Konteyner kengligiga moslash
++  useEffect(() => {
++    const el = box.current;
++    if (!el) return;
++    const fit = () => setBoxW(el.clientWidth || width);
++    fit();
++    const ro = new ResizeObserver(fit);
++    ro.observe(el);
++    return () => ro.disconnect();
++  }, [width]);
++
++  // Sichqoncha bilan yengil burilish (rAF bilan — kadrda bir marta)
++  useEffect(() => {
++    setTilt({ x: tiltX, z: tiltZ });
++    const el = box.current;
++    if (!el) return;
++    const fine = window.matchMedia("(pointer: fine)").matches;
++    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++    if (!fine || calm) return;
++
++    let frame = 0;
++    const move = (e: PointerEvent) => {
++      const r = el.getBoundingClientRect();
++      const dx = (e.clientX - r.left) / r.width - 0.5;
++      const dy = (e.clientY - r.top) / r.height - 0.5;
++      cancelAnimationFrame(frame);
++      frame = requestAnimationFrame(() => setTilt({ x: tiltX - dy * 8, z: tiltZ + dx * 12 }));
++    };
++    const leave = () => {
++      cancelAnimationFrame(frame);
++      setTilt({ x: tiltX, z: tiltZ });
++    };
++    el.addEventListener("pointermove", move);
++    el.addEventListener("pointerleave", leave);
++    return () => {
++      cancelAnimationFrame(frame);
++      el.removeEventListener("pointermove", move);
++      el.removeEventListener("pointerleave", leave);
++    };
++  }, [tiltX, tiltZ]);
++
++  /** Tekislikdagi (x, y, z) nuqtaning konteynerdagi joyi. */
++  const project = (px: number, py: number, pz = 0) => {
++    const a = (tilt.z * Math.PI) / 180;
++    const b = (tilt.x * Math.PI) / 180;
++    const lx = px - width / 2;
++    const ly = py - height / 2;
++    const x1 = lx * Math.cos(a) - ly * Math.sin(a);
++    const y1 = lx * Math.sin(a) + ly * Math.cos(a);
++    const y2 = (y1 * Math.cos(b) - pz * Math.sin(b)) * scale + lift * scale;
++    const z2 = (y1 * Math.sin(b) + pz * Math.cos(b)) * scale;
++    const f = PERSPECTIVE / (PERSPECTIVE - z2);
++    return { left: boxW / 2 + x1 * scale * f, top: (H * scale) / 2 + y2 * f };
++  };
++
++  return (
++    <div
++      ref={box}
++      className={cn("relative select-none overflow-hidden", className)}
++      style={{ height: H * scale, perspective: PERSPECTIVE }}
++    >
++      <div
++        className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]"
++        style={{ transform: `translate(-50%, calc(-50% + ${lift * scale}px)) scale(${scale})`, width, height }}
++      >
++        <div
++          ref={plane}
++          className="fx-plane absolute inset-0 [transform-style:preserve-3d]"
++          style={{ "--tx": `${tilt.x}deg`, "--tz": `${tilt.z}deg` } as CSSProperties}
++        >
++          {children}
++        </div>
++      </div>
++
++      {overlay?.map((o) => {
++        const pos = project(o.x, o.y, o.z ?? 0);
++        return (
++          <div
++            key={o.key}
++            className="pointer-events-none absolute left-0 top-0"
++            style={{
++              transform: `translate3d(${pos.left}px, ${pos.top}px, 0)`,
++              transition: `transform ${o.move ?? 0.35}s ${o.move ? "cubic-bezier(.45,.05,.25,1)" : "ease-out"}`,
++            }}
++          >
++            <div className="pointer-events-auto absolute bottom-0 left-0 -translate-x-1/2">{o.node}</div>
++          </div>
++        );
++      })}
++    </div>
++  );
++}
++
++/** Rangni qoraytirish/oqartirish (soya uchun). `amt` −1…1. */
++export function shade(hex: string, amt: number): string {
++  const n = parseInt(hex.replace("#", ""), 16);
++  const f = (c: number) => Math.round(Math.min(255, Math.max(0, amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
++  const r = f((n >> 16) & 255);
++  const g = f((n >> 8) & 255);
++  const b = f(n & 255);
++  return `rgb(${r},${g},${b})`;
++}
++
++/**
++ * 3D quti (kub, minora, bino). Tekislikda (x, y) nuqtada, balandligi `h`.
++ * `top` — ustki yuzadagi tarkib (emoji, yozuv).
++ */
++export function Box3D({
++  x = 0,
++  y = 0,
++  w,
++  d,
++  h,
++  color,
++  top,
++  front,
++  className,
++  style,
++  glow,
++}: {
++  x?: number;
++  y?: number;
++  w: number;
++  d: number;
++  h: number;
++  color: string;
++  top?: ReactNode;
++  front?: ReactNode;
++  className?: string;
++  style?: CSSProperties;
++  glow?: boolean;
++}) {
++  const face = "absolute [backface-visibility:visible]";
++  return (
++    <div
++      className={cn("absolute [transform-style:preserve-3d]", className)}
++      style={{ left: x - w / 2, top: y - d / 2, width: w, height: d, ...style }}
++    >
++      {/* yerdagi soya */}
++      <div className="absolute -inset-1.5 rounded-md bg-ink/15" />
++      <div
++        className={cn(face, "fx-box-face left-0 top-0 grid place-items-center")}
++        style={{
++          width: w,
++          height: d,
++          transform: `translateZ(${h}px)`,
++          background: shade(color, 0.12),
++          boxShadow: glow ? `0 0 26px 6px ${color}` : undefined,
++        }}
++      >
++        {top}
++      </div>
++      <div
++        className={cn(face, "fx-box-face left-0 grid place-items-center overflow-hidden")}
++        style={{ top: d - h, width: w, height: h, transformOrigin: "bottom", transform: "rotateX(-90deg)", background: shade(color, -0.12) }}
++      >
++        {front}
++      </div>
++      <div
++        className={cn(face, "fx-box-face left-0")}
++        style={{ top: -h, width: w, height: h, transformOrigin: "bottom", transform: "rotateX(-90deg)", background: shade(color, -0.3) }}
++      />
++      <div
++        className={cn(face, "fx-box-face top-0")}
++        style={{ left: w - h, width: h, height: d, transformOrigin: "right", transform: "rotateY(90deg)", background: shade(color, -0.25) }}
++      />
++      <div
++        className={cn(face, "fx-box-face top-0")}
++        style={{ left: -h, width: h, height: d, transformOrigin: "right", transform: "rotateY(90deg)", background: shade(color, -0.05) }}
++      />
++    </div>
++  );
++}
+diff --git a/src/lib/practice/fayllar.ts b/src/lib/practice/fayllar.ts
+new file mode 100644
+index 0000000..b90ac97
+--- /dev/null
++++ b/src/lib/practice/fayllar.ts
+@@ -0,0 +1,136 @@
++/**
++ * Fayl turlari va kengaytmalari — «Fayl saralash» o'yini uchun ma'lumot.
++ */
++
++export type FileCat = "rasm" | "video" | "audio" | "hujjat" | "arxiv" | "dastur";
++
++export const CATS: { id: FileCat; nomi: string; emoji: string; rang: string; ochadi: string; maslahat: string }[] = [
++  {
++    id: "rasm",
++    nomi: "Rasm",
++    emoji: "🖼️",
++    rang: "#e0a92e",
++    ochadi: "Galereya, brauzer, Paint, Photoshop",
++    maslahat: "JPG — fotolar uchun (kichik hajm), PNG — logo va shaffof fon, GIF — kichik animatsiya, SVG — sifatini yo'qotmay kattalashadi.",
++  },
++  {
++    id: "video",
++    nomi: "Video",
++    emoji: "🎬",
++    rang: "#d2402f",
++    ochadi: "VLC, brauzer, telefon pleyeri",
++    maslahat: "MP4 — hamma joyda ochiladi. Video eng ko'p joy oladi: 1 soat HD ≈ 1–2 GB.",
++  },
++  {
++    id: "audio",
++    nomi: "Audio",
++    emoji: "🎵",
++    rang: "#7a3fd0",
++    ochadi: "Musiqa pleyeri, VLC, brauzer",
++    maslahat: "MP3 — siqilgan, kichik. WAV va FLAC — sifatli, lekin katta hajm.",
++  },
++  {
++    id: "hujjat",
++    nomi: "Hujjat",
++    emoji: "📄",
++    rang: "#1f6fd0",
++    ochadi: "Word, Excel, PowerPoint, brauzer (PDF)",
++    maslahat: "DOCX — Word, XLSX — Excel jadvali, PPTX — taqdimot, PDF — hamma qurilmada bir xil ko'rinadi, TXT — oddiy matn.",
++  },
++  {
++    id: "arxiv",
++    nomi: "Arxiv",
++    emoji: "🗜️",
++    rang: "#78716c",
++    ochadi: "WinRAR, 7-Zip, kompyuterning o'zi",
++    maslahat: "Arxiv ko'p faylni bitta qilib, hajmini kichraytiradi. Ichida dastur bo'lishi mumkin — ehtiyot bo'ling!",
++  },
++  {
++    id: "dastur",
++    nomi: "Dastur",
++    emoji: "⚙️",
++    rang: "#0f9b8e",
++    ochadi: "Ishga tushadi: EXE/MSI — Windows, DMG — Mac, APK — Android",
++    maslahat: "Eng xavfli tur! Notanish odamdan kelgan dasturni hech qachon ochmang. «rasm.jpg.exe» — aslida dastur.",
++  },
++];
++
++export const EXTS: { ext: string; cat: FileCat; level: 1 | 2 }[] = [
++  { ext: "jpg", cat: "rasm", level: 1 },
++  { ext: "png", cat: "rasm", level: 1 },
++  { ext: "gif", cat: "rasm", level: 1 },
++  { ext: "webp", cat: "rasm", level: 2 },
++  { ext: "svg", cat: "rasm", level: 2 },
++  { ext: "heic", cat: "rasm", level: 2 },
++  { ext: "bmp", cat: "rasm", level: 2 },
++  { ext: "mp4", cat: "video", level: 1 },
++  { ext: "avi", cat: "video", level: 1 },
++  { ext: "mov", cat: "video", level: 2 },
++  { ext: "mkv", cat: "video", level: 2 },
++  { ext: "webm", cat: "video", level: 2 },
++  { ext: "mp3", cat: "audio", level: 1 },
++  { ext: "wav", cat: "audio", level: 1 },
++  { ext: "ogg", cat: "audio", level: 2 },
++  { ext: "m4a", cat: "audio", level: 2 },
++  { ext: "flac", cat: "audio", level: 2 },
++  { ext: "docx", cat: "hujjat", level: 1 },
++  { ext: "pdf", cat: "hujjat", level: 1 },
++  { ext: "txt", cat: "hujjat", level: 1 },
++  { ext: "xlsx", cat: "hujjat", level: 1 },
++  { ext: "pptx", cat: "hujjat", level: 1 },
++  { ext: "csv", cat: "hujjat", level: 2 },
++  { ext: "odt", cat: "hujjat", level: 2 },
++  { ext: "zip", cat: "arxiv", level: 1 },
++  { ext: "rar", cat: "arxiv", level: 1 },
++  { ext: "7z", cat: "arxiv", level: 2 },
++  { ext: "tar", cat: "arxiv", level: 2 },
++  { ext: "gz", cat: "arxiv", level: 2 },
++  { ext: "exe", cat: "dastur", level: 1 },
++  { ext: "apk", cat: "dastur", level: 1 },
++  { ext: "msi", cat: "dastur", level: 2 },
++  { ext: "dmg", cat: "dastur", level: 2 },
++  { ext: "bat", cat: "dastur", level: 2 },
++];
++
++const NAMES = [
++  "dars",
++  "oila",
++  "referat",
++  "qo'shiq",
++  "loyiha",
++  "hisobot",
++  "sayohat",
++  "o'yin",
++  "taqdimot",
++  "baholar",
++  "musiqa",
++  "kitob",
++  "darslik",
++  "tug'ilgan_kun",
++  "maktab",
++  "uy_vazifa",
++  "rasm_2025",
++  "konsert",
++  "sertifikat",
++  "jadval",
++];
++
++export interface GameFile {
++  name: string;
++  ext: string;
++  cat: FileCat;
++}
++
++/** Tasodifiy fayl. Qiyin darajada ba'zan «ikki kengaytmali» tuzoq chiqadi. */
++export function randomFile(hard: boolean, prevExt?: string): GameFile {
++  const pool = EXTS.filter((e) => (hard ? true : e.level === 1) && e.ext !== prevExt);
++  const e = pool[Math.floor(Math.random() * pool.length)];
++  const base = NAMES[Math.floor(Math.random() * NAMES.length)];
++  if (hard && e.cat === "dastur" && Math.random() < 0.5) {
++    const fake = ["jpg", "pdf", "mp4", "docx"][Math.floor(Math.random() * 4)];
++    return { name: `${base}.${fake}.${e.ext}`, ext: e.ext, cat: e.cat };
++  }
++  return { name: `${base}.${e.ext}`, ext: e.ext, cat: e.cat };
++}
++
++export const catOf = (id: FileCat) => CATS.find((c) => c.id === id)!;
+diff --git a/src/lib/practice/olchov.ts b/src/lib/practice/olchov.ts
+new file mode 100644
+index 0000000..ce48922
+--- /dev/null
++++ b/src/lib/practice/olchov.ts
+@@ -0,0 +1,79 @@
++/**
++ * Axborot o'lchov birliklari (informatikada 1 KB = 1024 bayt).
++ */
++
++export type Unit = "bit" | "bayt" | "KB" | "MB" | "GB" | "TB";
++
++export const UNITS: Unit[] = ["bit", "bayt", "KB", "MB", "GB", "TB"];
++
++/** Har birlik necha baytga teng. */
++export const BYTES: Record<Unit, number> = {
++  bit: 1 / 8,
++  bayt: 1,
++  KB: 1024,
++  MB: 1024 ** 2,
++  GB: 1024 ** 3,
++  TB: 1024 ** 4,
++};
++
++export const STEPS: { unit: Unit; nomi: string; teng: string; misol: string; emoji: string; rang: string }[] = [
++  { unit: "bit", nomi: "Bit", teng: "0 yoki 1", misol: "Bitta chiroq: yoqiq yoki o'chiq. Eng kichik axborot.", emoji: "💡", rang: "#94a3b8" },
++  { unit: "bayt", nomi: "Bayt", teng: "= 8 bit", misol: "Bitta harf yoki belgi, masalan «A» = 01000001.", emoji: "🔤", rang: "#0f9b8e" },
++  { unit: "KB", nomi: "Kilobayt", teng: "= 1024 bayt", misol: "Yarim sahifa matn yoki qisqa SMS'lar to'plami.", emoji: "📝", rang: "#1f6fd0" },
++  { unit: "MB", nomi: "Megabayt", teng: "= 1024 KB", misol: "Bitta telefon fotosi (2–5 MB) yoki 1 daqiqalik MP3.", emoji: "🎵", rang: "#7a3fd0" },
++  { unit: "GB", nomi: "Gigabayt", teng: "= 1024 MB", misol: "1 soatlik HD film yoki ~250 ta qo'shiq.", emoji: "🎬", rang: "#e07a1f" },
++  { unit: "TB", nomi: "Terabayt", teng: "= 1024 GB", misol: "Kompyuterning butun qattiq diski: ~500 ta film.", emoji: "🗄️", rang: "#d2402f" },
++];
++
++export const toBytes = (n: number, u: Unit) => n * BYTES[u];
++
++/** Qulay ko'rinish: 1536 → «1 536», 0,5 → «0,5». */
++export function fmt(n: number): string {
++  if (n === 0) return "0";
++  if (Math.abs(n) >= 1e15 || Math.abs(n) < 1e-6) return n.toExponential(2).replace(".", ",");
++  const r = Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 1000) / 1000;
++  return r.toLocaleString("ru-RU").replace(/ /g, " ");
++}
++
++export interface Size {
++  n: number;
++  u: Unit;
++}
++
++export interface Pair {
++  left: Size;
++  right: Size;
++  /** "left" | "right" | "teng" */
++  answer: "left" | "right" | "teng";
++}
++
++/**
++ * «Qaysi katta?» savoli. Qo'shni birliklar taqqoslanadi, tuzoqlar bilan:
++ *  - teng (1 MB = 1024 KB),
++ *  - «1000 tuzog'i» (2 MB va 2000 KB — MB kattaroq!),
++ *  - ozgina ko'p, yoki yaqqol kam.
++ */
++export function makePair(): Pair {
++  const i = 1 + Math.floor(Math.random() * 5); // bayt..TB
++  const big = UNITS[i];
++  const small = UNITS[i - 1];
++  const factor = i === 1 ? 8 : 1024;
++  const a = 1 + Math.floor(Math.random() * 8);
++  const equiv = a * factor;
++
++  const kind = Math.floor(Math.random() * 4);
++  let b: number;
++  if (kind === 0) b = equiv;
++  else if (kind === 1) b = i === 1 ? a * 10 : a * 1000;
++  else if (kind === 2) b = equiv + (i === 1 ? 2 : 50 + Math.floor(Math.random() * 400));
++  else b = Math.max(1, Math.round(equiv * (0.3 + Math.random() * 0.4)));
++
++  let left: Size = { n: a, u: big };
++  let right: Size = { n: b, u: small };
++  if (Math.random() < 0.5) [left, right] = [right, left];
++
++  const lb = toBytes(left.n, left.u);
++  const rb = toBytes(right.n, right.u);
++  const answer = lb === rb ? "teng" : lb > rb ? "left" : "right";
++  return { left, right, answer };
++}
+diff --git a/src/lib/practice/packs.ts b/src/lib/practice/packs.ts
+index 441d93c..5f30fa5 100644
+--- a/src/lib/practice/packs.ts
++++ b/src/lib/practice/packs.ts
+@@ -1,5 +1,10 @@
+ import { EXCEL_ITEMS } from "@/lib/practice/quiz/excel";
+ import { FISHING_ITEMS } from "@/lib/practice/quiz/fishing";
++import { FAYL_ITEMS } from "@/lib/practice/quiz/fayllar";
++import { INTERNET_ITEMS } from "@/lib/practice/quiz/internet";
++import { MANTIQ_ITEMS } from "@/lib/practice/quiz/mantiq";
++import { OLCHOV_ITEMS } from "@/lib/practice/quiz/olchov";
++import { PAROL_ITEMS } from "@/lib/practice/quiz/parol";
+ import { PARTS_ITEMS } from "@/lib/practice/quiz/parts";
+ import type { PracticeItem } from "@/lib/practice/quiz/types";
+ import { toBase } from "@/lib/practice/sanoq/data";
+@@ -126,4 +131,24 @@ export const PRACTICE_PACKS: Pack[] = [
+     builtin: true,
+     questions: NUMBER_QUESTIONS,
+   },
++  ...(
++    [
++      ["mashq-internet", "Internet qanday ishlaydi", "🌐", "#1f6fd0", "Router, provayder, DNS, server, paketlar va HTTPS.", INTERNET_ITEMS, "internet"],
++      ["mashq-parol", "Parol xavfsizligi", "🏰", "#7a3fd0", "Kuchli parol, parol-ibora, 2FA va fishingdan himoya.", PAROL_ITEMS, "parol"],
++      ["mashq-fayllar", "Fayl turlari", "🗂️", "#e07a1f", "Kengaytmalar: rasm, video, audio, hujjat, arxiv, dastur.", FAYL_ITEMS, "fayl"],
++      ["mashq-mantiq", "Mantiqiy elementlar", "💡", "#0f9b8e", "VA, YOKI, EMAS, XOR va haqiqat jadvali.", MANTIQ_ITEMS, "mantiq"],
++      ["mashq-olchov", "Axborot o'lchov birliklari", "📦", "#d2402f", "Bit, bayt, KB, MB, GB, TB va ular orasida o'tkazish.", OLCHOV_ITEMS, "olchov"],
++    ] as const
++  ).map(
++    ([id, title, icon, color, description, items, prefix]): Pack => ({
++      id,
++      title,
++      subject: "Informatika va AT",
++      icon,
++      color,
++      description,
++      builtin: true,
++      questions: items.map((item) => toQuestion(item, prefix)),
++    }),
++  ),
+ ];
+diff --git a/src/lib/practice/parol.ts b/src/lib/practice/parol.ts
+new file mode 100644
+index 0000000..2485e59
+--- /dev/null
++++ b/src/lib/practice/parol.ts
+@@ -0,0 +1,123 @@
++/**
++ * Parol kuchini baholash (o'quv maqsadida, soddalashtirilgan).
++ *
++ * Entropiya = uzunlik × log2(belgilar to'plami). Mashhur parollar,
++ * takrorlar va ketma-ketliklar uchun jarima. Buzish vaqti — soniyasiga
++ * 10 milliard urinish qiladigan kompyuter uchun (o'rtacha holat: yarmi).
++ */
++
++export const COMMON = [
++  "123456",
++  "12345678",
++  "123456789",
++  "1234567890",
++  "password",
++  "parol",
++  "qwerty",
++  "111111",
++  "000000",
++  "admin",
++  "iloveyou",
++  "abc123",
++  "1q2w3e",
++  "uzbekistan",
++  "toshkent",
++  "football",
++  "dragon",
++  "monkey",
++  "letmein",
++  "samsung",
++];
++
++const SEQUENCES = ["abc", "bcd", "123", "234", "345", "456", "567", "678", "789", "qwe", "wer", "asd", "zxc", "987", "321"];
++
++export interface Analysis {
++  length: number;
++  lower: boolean;
++  upper: boolean;
++  digit: boolean;
++  symbol: boolean;
++  common: boolean;
++  pattern: boolean;
++  bits: number;
++  seconds: number;
++  /** 0 (juda zaif) … 5 (qal'a) */
++  level: number;
++}
++
++export const LEVEL_NAMES = ["Juda zaif", "Zaif", "O'rtacha", "Yaxshi", "Kuchli", "Qal'a!"];
++export const LEVEL_COLORS = ["#dc2626", "#ea580c", "#d97706", "#65a30d", "#16a34a", "#7a3fd0"];
++
++export function analyze(pw: string): Analysis {
++  const length = [...pw].length;
++  const lower = /[a-z]/.test(pw);
++  const upper = /[A-Z]/.test(pw);
++  const digit = /\d/.test(pw);
++  const symbol = /[^A-Za-z0-9]/.test(pw);
++  const pool = (lower ? 26 : 0) + (upper ? 26 : 0) + (digit ? 10 : 0) + (symbol ? 33 : 0);
++
++  let bits = length && pool ? length * Math.log2(pool) : 0;
++  const low = pw.toLowerCase();
++
++  const exactCommon = COMMON.includes(low);
++  const common = exactCommon || COMMON.some((c) => c.length >= 5 && low.includes(c));
++  if (exactCommon) bits = Math.min(bits, 4);
++  else if (common) bits *= 0.5;
++
++  const pattern = /(.)\1{2,}/.test(pw) || SEQUENCES.some((s) => low.includes(s));
++  if (pattern) bits *= 0.8;
++
++  // Faqat raqamlar (sana, telefon) — taxmin qilish oson
++  if (/^\d+$/.test(pw)) bits = Math.min(bits, length * 2.4);
++
++  const seconds = Math.pow(2, bits) / 1e10 / 2;
++  const level = bits < 28 ? 0 : bits < 36 ? 1 : bits < 50 ? 2 : bits < 64 ? 3 : bits < 80 ? 4 : 5;
++
++  return { length, lower, upper, digit, symbol, common, pattern, bits, seconds, level: length ? level : 0 };
++}
++
++/** «3 kun», «12 ming yil», «bir zumda». */
++export function crackTime(seconds: number): string {
++  if (!Number.isFinite(seconds) || seconds > 3.15e16) return "milliard yildan ko'p";
++  if (seconds < 1) return "bir zumda";
++  const units: [number, string][] = [
++    [31_536_000 * 1e6, "million yil"],
++    [31_536_000 * 1e3, "ming yil"],
++    [31_536_000, "yil"],
++    [86_400, "kun"],
++    [3_600, "soat"],
++    [60, "daqiqa"],
++    [1, "soniya"],
++  ];
++  for (const [size, name] of units) {
++    if (seconds >= size) {
++      const n = seconds / size;
++      return `${n >= 100 ? Math.round(n).toLocaleString("ru-RU") : Math.round(n * 10) / 10} ${name}`;
++    }
++  }
++  return "bir zumda";
++}
++
++/** Bellashuv uchun namunalar — har xil kuchdagi parollar. */
++export const DUEL_POOL = [
++  "123456",
++  "qwerty",
++  "ali2010",
++  "Parol123",
++  "toshkent",
++  "dilnoza",
++  "12.05.2011",
++  "football1",
++  "Kitob2024",
++  "S@mo",
++  "aaaaaa111",
++  "Qalam!7",
++  "MenMaktabdaO'qiyman",
++  "olma-daryo-bulut",
++  "Tog'!Olma7-Daryo",
++  "x7#Lp9!qZ",
++  "Velosiped_Yashil_42",
++  "KunbotarQush#2025",
++  "R9v!kT2#mW8s",
++  "Archa.Qor.Shamol.9",
++];
+diff --git a/src/lib/practice/quiz/fayllar.ts b/src/lib/practice/quiz/fayllar.ts
+new file mode 100644
+index 0000000..afe256e
+--- /dev/null
++++ b/src/lib/practice/quiz/fayllar.ts
+@@ -0,0 +1,103 @@
++import type { PracticeItem } from "@/lib/practice/quiz/types";
++
++/** «Fayl saralash» — fayl turlari va kengaytmalari bo'yicha test. */
++export const FAYL_ITEMS: PracticeItem[] = [
++  {
++    id: "x1",
++    prompt: "«dars.mp4» qanday fayl?",
++    options: ["Video", "Rasm", "Hujjat", "Arxiv"],
++    answer: "Video",
++    explanation: "MP4 — eng keng tarqalgan video formati. Telefonda, brauzerda, VLC'da ochiladi.",
++    level: 1,
++  },
++  {
++    id: "x2",
++    prompt: "Fayl kengaytmasi nima?",
++    options: [
++      "Nuqtadan keyingi qism — fayl turini bildiradi",
++      "Faylning hajmi",
++      "Fayl yaratilgan sana",
++      "Faylni ochuvchi odam ismi",
++    ],
++    answer: "Nuqtadan keyingi qism — fayl turini bildiradi",
++    explanation: "«rasm.png» da «png» — kengaytma. Kompyuter shunga qarab faylni qaysi dasturda ochishni biladi.",
++    level: 1,
++  },
++  {
++    id: "x3",
++    prompt: "Qaysi fayl arxiv (siqilgan)?",
++    options: ["loyiha.zip", "qo'shiq.mp3", "rasm.jpg", "referat.docx"],
++    answer: "loyiha.zip",
++    explanation: "ZIP, RAR, 7Z — arxivlar. Ular bir nechta faylni bitta qilib, hajmini kichraytiradi.",
++    level: 1,
++  },
++  {
++    id: "x4",
++    prompt: "«hisobot.pdf» ni nima bilan ochish mumkin?",
++    options: ["Brauzer yoki PDF o'quvchi", "Kalkulyator", "Faqat Paint", "Hech nima bilan"],
++    answer: "Brauzer yoki PDF o'quvchi",
++    explanation: "PDF — hamma qurilmada bir xil ko'rinadigan hujjat. Chop etish va yuborish uchun qulay.",
++    level: 1,
++  },
++  {
++    id: "x5",
++    prompt: "Notanish odam «sovg'a.exe» faylini yubordi. Nima qilasiz?",
++    options: ["Ochmayman — bu dastur, virus bo'lishi mumkin", "Darhol ochaman", "Do'stlarga yuboraman", "Nomini o'zgartirib ochaman"],
++    answer: "Ochmayman — bu dastur, virus bo'lishi mumkin",
++    explanation: "EXE — ishga tushadigan dastur. Notanish manbadan kelgan EXE, APK, BAT fayllar eng xavfli.",
++    level: 1,
++  },
++  {
++    id: "x6",
++    prompt: "Qaysi biri audio fayl?",
++    options: ["musiqa.mp3", "video.avi", "jadval.xlsx", "logo.svg"],
++    answer: "musiqa.mp3",
++    explanation: "MP3, WAV, OGG, M4A — audio formatlar.",
++    level: 1,
++  },
++  {
++    id: "x7",
++    prompt: "«baholar.xlsx» qaysi dasturniki?",
++    options: ["Excel (elektron jadval)", "Word", "PowerPoint", "Paint"],
++    answer: "Excel (elektron jadval)",
++    explanation: "XLSX — Excel jadvali. DOCX — Word, PPTX — PowerPoint taqdimoti.",
++    level: 2,
++  },
++  {
++    id: "x8",
++    prompt: "PNG va JPG ning asosiy farqi nima?",
++    options: [
++      "PNG shaffof fonni saqlaydi, JPG fotolarni kichikroq hajmda saqlaydi",
++      "PNG — video, JPG — rasm",
++      "Hech qanday farqi yo'q",
++      "JPG faqat telefonda ochiladi",
++    ],
++    answer: "PNG shaffof fonni saqlaydi, JPG fotolarni kichikroq hajmda saqlaydi",
++    explanation: "Logo va chizma — PNG, telefon fotosurati — JPG. Ikkalasi ham rasm.",
++    level: 3,
++  },
++  {
++    id: "x9",
++    prompt: "«o'yin.apk» qayerda ishlaydi?",
++    options: ["Android telefonda", "Windows kompyuterda", "iPhone'da", "Printerda"],
++    answer: "Android telefonda",
++    explanation: "APK — Android ilovasi. Faqat rasmiy do'kondan (Google Play) yuklang.",
++    level: 2,
++  },
++  {
++    id: "x10",
++    prompt: "«rasm.jpg.exe» nomli fayl kelsa, u aslida nima?",
++    options: ["Dastur (exe) — rasm emas!", "Rasm", "Video", "Hujjat"],
++    answer: "Dastur (exe) — rasm emas!",
++    explanation: "Haqiqiy tur — eng oxirgi kengaytma. Firibgarlar «.jpg» ni o'rtaga qo'yib aldaydi.",
++    level: 3,
++  },
++  {
++    id: "x11",
++    prompt: "«taqdimot.pptx» qanday fayl?",
++    options: ["Taqdimot (slaydlar)", "Video", "Arxiv", "Dastur"],
++    answer: "Taqdimot (slaydlar)",
++    explanation: "PPTX — PowerPoint taqdimoti, darsda slayd ko'rsatish uchun.",
++    level: 1,
++  },
++];
+diff --git a/src/lib/practice/quiz/internet.ts b/src/lib/practice/quiz/internet.ts
+new file mode 100644
+index 0000000..50bb83e
+--- /dev/null
++++ b/src/lib/practice/quiz/internet.ts
+@@ -0,0 +1,150 @@
++import type { PracticeItem } from "@/lib/practice/quiz/types";
++
++/** «Internet sayohati» — internet qanday ishlashi haqida test. */
++export const INTERNET_ITEMS: PracticeItem[] = [
++  {
++    id: "i1",
++    prompt: "DNS server nima ish qiladi?",
++    options: [
++      "Sayt nomini (gettalim.uz) IP manzilga aylantiradi",
++      "Saytdagi rasmlarni saqlaydi",
++      "Wi-Fi parolini tekshiradi",
++      "Kompyuterni viruslardan himoya qiladi",
++    ],
++    answer: "Sayt nomini (gettalim.uz) IP manzilga aylantiradi",
++    explanation:
++      "DNS — internetning telefon kitobi. Odamlar nomni eslaydi (gettalim.uz), kompyuterlar esa raqamni (76.76.21.21). DNS nomni raqamga o'giradi.",
++    level: 1,
++  },
++  {
++    id: "i2",
++    prompt: "Internetda ma'lumot qanday ko'rinishda yuboriladi?",
++    options: ["Kichik paketlarga bo'lib", "Bitta katta fayl qilib", "Faqat rasm ko'rinishida", "Ovoz to'lqini bo'lib"],
++    answer: "Kichik paketlarga bo'lib",
++    explanation:
++      "Har qanday ma'lumot kichik paketlarga bo'linadi. Har paketda «kimdan» va «kimga» manzil bor. Manzilga yetgach paketlar qayta yig'iladi.",
++    level: 1,
++  },
++  {
++    id: "i3",
++    prompt: "Uydagi Wi-Fi router nima qiladi?",
++    options: [
++      "Uydagi qurilmalarni bir tarmoqqa ulab, internetga chiqaradi",
++      "Saytlarni yaratadi",
++      "Internetni o'zi ishlab chiqaradi",
++      "Faqat telefonni zaryadlaydi",
++    ],
++    answer: "Uydagi qurilmalarni bir tarmoqqa ulab, internetga chiqaradi",
++    explanation:
++      "Router — uy tarmog'ining darvozasi. Telefon, noutbuk, televizor unga ulanadi, u esa hammasini provayder orqali internetga chiqaradi.",
++    level: 1,
++  },
++  {
++    id: "i4",
++    prompt: "Provayder (ISP) kim?",
++    options: [
++      "Internetga ulanish xizmatini beruvchi kompaniya",
++      "Saytning dizayneri",
++      "Kompyuter ishlab chiqaruvchi zavod",
++      "Brauzer turi",
++    ],
++    answer: "Internetga ulanish xizmatini beruvchi kompaniya",
++    explanation: "ISP — Internet Service Provider. Masalan, Uztelecom yoki mobil operatorlar. Ular uyingizni internetga ulaydi.",
++    level: 1,
++  },
++  {
++    id: "i5",
++    prompt: "Qaysi biri IP manzilga o'xshaydi?",
++    options: ["192.168.1.10", "gettalim.uz", "ali@mail.uz", "https://"],
++    answer: "192.168.1.10",
++    explanation: "IPv4 manzil — nuqta bilan ajratilgan 4 ta son (har biri 0–255). Bu qurilmaning tarmoqdagi «uy manzili».",
++    level: 1,
++  },
++  {
++    id: "i6",
++    prompt: "Manzil satrida 🔒 va «https» bo'lsa, bu nimani bildiradi?",
++    options: [
++      "Ma'lumot shifrlangan holda yuboriladi",
++      "Sayt albatta xavfsiz va firibgar emas",
++      "Internet tezroq ishlaydi",
++      "Sayt pullik",
++    ],
++    answer: "Ma'lumot shifrlangan holda yuboriladi",
++    explanation:
++      "HTTPS — siz va server orasidagi yo'l shifrlangan, yo'lda hech kim o'qiy olmaydi. Lekin firibgar sayt ham HTTPS ishlatishi mumkin — manzilni baribir tekshiring!",
++    level: 2,
++  },
++  {
++    id: "i7",
++    prompt: "Brauzerga manzil yozilgandan keyin birinchi bo'lib nima sodir bo'ladi?",
++    options: [
++      "Nom DNS orqali IP manzilga aylantiriladi",
++      "Server sahifani yuboradi",
++      "Sahifa ekranda chiziladi",
++      "Rasmlar yuklanadi",
++    ],
++    answer: "Nom DNS orqali IP manzilga aylantiriladi",
++    explanation: "Qayerga borishni bilmasdan yo'lga chiqib bo'lmaydi. Avval DNS manzilni topadi, keyin so'rov serverga ketadi.",
++    level: 2,
++  },
++  {
++    id: "i8",
++    prompt: "Veb-server nima?",
++    options: [
++      "Sayt fayllari saqlanadigan va so'rovga javob beradigan kompyuter",
++      "Internet kabeli",
++      "Brauzerdagi tugma",
++      "Wi-Fi signal kuchaytirgichi",
++    ],
++    answer: "Sayt fayllari saqlanadigan va so'rovga javob beradigan kompyuter",
++    explanation: "Server — kechayu kunduz yoqiq turadigan kompyuter. U so'rovni olib, HTML, rasm va boshqa fayllarni qaytaradi.",
++    level: 1,
++  },
++  {
++    id: "i9",
++    prompt: "Paket serverga borguncha yo'lda nima qiladi?",
++    options: [
++      "Ko'plab routerlar orqali sakrab o'tadi",
++      "To'g'ridan-to'g'ri, bitta kabel orqali boradi",
++      "Sun'iy yo'ldoshda saqlanib turadi",
++      "Har doim bir xil yo'ldan boradi",
++    ],
++    answer: "Ko'plab routerlar orqali sakrab o'tadi",
++    explanation: "Internet — tarmoqlar tarmog'i. Paket o'nlab routerdan o'tadi, har biri keyingi eng qulay yo'lni tanlaydi. Paketlar har xil yo'ldan ketishi ham mumkin.",
++    level: 2,
++  },
++  {
++    id: "i10",
++    prompt: "HTML nima?",
++    options: [
++      "Veb-sahifaning tuzilishini yozadigan til",
++      "Internet provayderi",
++      "Rasm formati",
++      "Kompyuter virusi",
++    ],
++    answer: "Veb-sahifaning tuzilishini yozadigan til",
++    explanation: "Server brauzerga HTML yuboradi: sarlavha qayerda, matn, rasm, tugma. Brauzer shu «retsept» bo'yicha sahifani chizadi.",
++    level: 2,
++  },
++  {
++    id: "i11",
++    prompt: "«Ping 25 ms» nimani bildiradi?",
++    options: [
++      "Paket serverga borib-kelishi 25 millisoniya oldi",
++      "Internet tezligi 25 Mbit/s",
++      "Saytda 25 ta sahifa bor",
++      "25 ta qurilma ulangan",
++    ],
++    answer: "Paket serverga borib-kelishi 25 millisoniya oldi",
++    explanation: "Ping — kechikish: paket borib-kelish vaqti. Qancha kichik bo'lsa, o'yin va videoqo'ng'iroq shuncha silliq.",
++    level: 3,
++  },
++  {
++    id: "i12",
++    prompt: "URL manzilning qaysi qismi domen nomi? https://gettalim.uz/mashq",
++    options: ["gettalim.uz", "https", "/mashq", "://"],
++    answer: "gettalim.uz",
++    explanation: "https — protokol (qanday gaplashish), gettalim.uz — domen (qaysi sayt), /mashq — sayt ichidagi sahifa yo'li.",
++    level: 2,
++  },
++];
+diff --git a/src/lib/practice/quiz/mantiq.ts b/src/lib/practice/quiz/mantiq.ts
+new file mode 100644
+index 0000000..7c7e3fe
+--- /dev/null
++++ b/src/lib/practice/quiz/mantiq.ts
+@@ -0,0 +1,93 @@
++import type { PracticeItem } from "@/lib/practice/quiz/types";
++
++/** «Mantiqiy elementlar» — VA, YOKI, EMAS, XOR bo'yicha test. */
++export const MANTIQ_ITEMS: PracticeItem[] = [
++  {
++    id: "m1",
++    prompt: "VA (AND) elementi qachon 1 beradi?",
++    options: ["Ikkala kirish ham 1 bo'lsa", "Kamida bittasi 1 bo'lsa", "Ikkalasi 0 bo'lsa", "Har doim"],
++    answer: "Ikkala kirish ham 1 bo'lsa",
++    explanation: "VA — «ikkalasi ham kerak». Eshik kalit VA kod to'g'ri bo'lsagina ochiladi.",
++    level: 1,
++  },
++  {
++    id: "m2",
++    prompt: "YOKI (OR) elementi qachon 0 beradi?",
++    options: ["Ikkala kirish ham 0 bo'lsa", "Ikkalasi 1 bo'lsa", "Bittasi 1 bo'lsa", "Hech qachon"],
++    answer: "Ikkala kirish ham 0 bo'lsa",
++    explanation: "YOKI — «kamida bittasi yetarli». Faqat hech qaysi tugma bosilmasa qo'ng'iroq jiringlamaydi.",
++    level: 1,
++  },
++  {
++    id: "m3",
++    prompt: "EMAS (NOT) elementiga 1 berilsa, natija?",
++    options: ["0", "1", "2", "O'zgarmaydi"],
++    answer: "0",
++    explanation: "EMAS — teskarisini beradi: 1 → 0, 0 → 1.",
++    level: 1,
++  },
++  {
++    id: "m4",
++    prompt: "A = 1, B = 0. A VA B = ?",
++    options: ["0", "1"],
++    answer: "0",
++    explanation: "VA uchun ikkalasi ham 1 bo'lishi kerak. B = 0, demak natija 0.",
++    level: 1,
++  },
++  {
++    id: "m5",
++    prompt: "A = 1, B = 0. A YOKI B = ?",
++    options: ["1", "0"],
++    answer: "1",
++    explanation: "YOKI uchun bittasi 1 bo'lishi yetarli.",
++    level: 1,
++  },
++  {
++    id: "m6",
++    prompt: "XOR (istisno YOKI) qachon 1 beradi?",
++    options: ["Kirishlar har xil bo'lsa", "Kirishlar bir xil bo'lsa", "Faqat ikkalasi 1 bo'lsa", "Har doim"],
++    answer: "Kirishlar har xil bo'lsa",
++    explanation: "XOR — «yoki u, yoki bu, lekin ikkalasi emas». Zinapoya chirog'i shunday ishlaydi.",
++    level: 2,
++  },
++  {
++    id: "m7",
++    prompt: "EMAS (1 VA 1) = ?",
++    options: ["0", "1"],
++    answer: "0",
++    explanation: "Avval qavs ichi: 1 VA 1 = 1. Keyin EMAS 1 = 0.",
++    level: 2,
++  },
++  {
++    id: "m8",
++    prompt: "(1 YOKI 0) VA 0 = ?",
++    options: ["0", "1"],
++    answer: "0",
++    explanation: "1 YOKI 0 = 1, keyin 1 VA 0 = 0.",
++    level: 2,
++  },
++  {
++    id: "m9",
++    prompt: "Ikki kirishli element uchun haqiqat jadvalida nechta qator bo'ladi?",
++    options: ["4", "2", "3", "8"],
++    answer: "4",
++    explanation: "Har kirish 0 yoki 1: 2 × 2 = 4 ta holat (00, 01, 10, 11). Uch kirishda 8 ta.",
++    level: 2,
++  },
++  {
++    id: "m10",
++    prompt: "«Yomg'ir yog'sa YOKI quyosh kuchli bo'lsa, soyabon olaman». Yomg'ir yo'q, quyosh kuchli. Soyabon?",
++    options: ["Olaman (1)", "Olmayman (0)"],
++    answer: "Olaman (1)",
++    explanation: "YOKI: shartlardan biri bajarilsa yetarli. Quyosh kuchli = 1, demak natija 1.",
++    level: 1,
++  },
++  {
++    id: "m11",
++    prompt: "Kompyuter protsessori ichida nima bor?",
++    options: ["Milliardlab mantiqiy elementlar (tranzistorlar)", "Kichik lampochkalar", "Suv quvurlari", "Magnitofon"],
++    answer: "Milliardlab mantiqiy elementlar (tranzistorlar)",
++    explanation: "Protsessor milliardlab tranzistordan tuzilgan VA, YOKI, EMAS elementlari bilan hisoblaydi.",
++    level: 3,
++  },
++];
+diff --git a/src/lib/practice/quiz/olchov.ts b/src/lib/practice/quiz/olchov.ts
+new file mode 100644
+index 0000000..dec42f6
+--- /dev/null
++++ b/src/lib/practice/quiz/olchov.ts
+@@ -0,0 +1,93 @@
++import type { PracticeItem } from "@/lib/practice/quiz/types";
++
++/** «Bit va baytlar» — axborot o'lchov birliklari bo'yicha test. */
++export const OLCHOV_ITEMS: PracticeItem[] = [
++  {
++    id: "o1",
++    prompt: "1 bayt necha bitga teng?",
++    options: ["8", "10", "16", "1024"],
++    answer: "8",
++    explanation: "Bayt — 8 ta bitdan iborat guruh. Bitta harf (masalan, «A») odatda 1 bayt oladi.",
++    level: 1,
++  },
++  {
++    id: "o2",
++    prompt: "Eng kichik axborot birligi qaysi?",
++    options: ["Bit", "Bayt", "Kilobayt", "Megabayt"],
++    answer: "Bit",
++    explanation: "Bit — faqat 0 yoki 1. Chiroq yoqiq yoki o'chiq. Barcha ma'lumot bitlardan tuziladi.",
++    level: 1,
++  },
++  {
++    id: "o3",
++    prompt: "1 KB necha baytga teng (informatikada)?",
++    options: ["1024", "1000", "100", "8"],
++    answer: "1024",
++    explanation: "Kompyuter ikkilik sanoqda ishlaydi: 2¹⁰ = 1024. (Ba'zan qulaylik uchun 1000 ham deyiladi.)",
++    level: 1,
++  },
++  {
++    id: "o4",
++    prompt: "Qaysi biri kattaroq?",
++    options: ["1 GB", "900 MB", "Teng", "Bilib bo'lmaydi"],
++    answer: "1 GB",
++    explanation: "1 GB = 1024 MB. 1024 > 900.",
++    level: 1,
++  },
++  {
++    id: "o5",
++    prompt: "Birliklarni o'sish tartibida joylashtiring:",
++    options: ["Bit, Bayt, KB, MB, GB, TB", "Bayt, Bit, KB, GB, MB, TB", "KB, Bit, Bayt, MB, TB, GB", "TB, GB, MB, KB, Bayt, Bit"],
++    answer: "Bit, Bayt, KB, MB, GB, TB",
++    explanation: "Har keyingi birlik oldingisidan 1024 marta katta (bitdan baytga — 8 marta).",
++    level: 2,
++  },
++  {
++    id: "o6",
++    prompt: "2 MB necha KB?",
++    options: ["2048 KB", "2000 KB", "200 KB", "16 KB"],
++    answer: "2048 KB",
++    explanation: "1 MB = 1024 KB, demak 2 × 1024 = 2048 KB.",
++    level: 2,
++  },
++  {
++    id: "o7",
++    prompt: "16 bit necha bayt?",
++    options: ["2 bayt", "16 bayt", "8 bayt", "1 bayt"],
++    answer: "2 bayt",
++    explanation: "16 : 8 = 2.",
++    level: 1,
++  },
++  {
++    id: "o8",
++    prompt: "1 soatlik HD film taxminan qancha joy oladi?",
++    options: ["1–2 GB", "1–2 KB", "1–2 bayt", "1–2 TB"],
++    answer: "1–2 GB",
++    explanation: "Matn — KB, qo'shiq va foto — MB, film — GB, butun disk — TB.",
++    level: 2,
++  },
++  {
++    id: "o9",
++    prompt: "Fleshkada 4 GB bo'sh joy bor. 500 MB lik videodan nechtasi sig'adi?",
++    options: ["8 ta", "4 ta", "80 ta", "2 ta"],
++    answer: "8 ta",
++    explanation: "4 GB = 4096 MB. 4096 : 500 ≈ 8,2 → 8 ta to'liq sig'adi.",
++    level: 3,
++  },
++  {
++    id: "o10",
++    prompt: "Internet tezligi «100 Mbit/s». Bu soniyasiga taxminan necha megabayt?",
++    options: ["12,5 MB", "100 MB", "800 MB", "1 MB"],
++    answer: "12,5 MB",
++    explanation: "Tezlik bitlarda o'lchanadi! 100 Mbit : 8 = 12,5 MB soniyasiga.",
++    level: 3,
++  },
++  {
++    id: "o11",
++    prompt: "8 ta lampochka (bit) bilan nechta har xil holat yozish mumkin?",
++    options: ["256", "8", "16", "64"],
++    answer: "256",
++    explanation: "Har bit 2 holat: 2⁸ = 256. Shuning uchun 1 bayt 0 dan 255 gacha sonni saqlaydi.",
++    level: 3,
++  },
++];
+diff --git a/src/lib/practice/quiz/parol.ts b/src/lib/practice/quiz/parol.ts
+new file mode 100644
+index 0000000..5a03824
+--- /dev/null
++++ b/src/lib/practice/quiz/parol.ts
+@@ -0,0 +1,105 @@
++import type { PracticeItem } from "@/lib/practice/quiz/types";
++
++/** «Parol qal'asi» — parol xavfsizligi bo'yicha test. */
++export const PAROL_ITEMS: PracticeItem[] = [
++  {
++    id: "p1",
++    prompt: "Qaysi parol eng kuchli?",
++    options: ["Tog'!Olma7-Daryo", "12345678", "ali2010", "qwerty"],
++    answer: "Tog'!Olma7-Daryo",
++    explanation: "Uzun, bir-biriga bog'liq bo'lmagan so'zlar, katta-kichik harf, raqam va belgi. Qolganlari parollar ro'yxatida birinchi sinab ko'riladi.",
++    level: 1,
++  },
++  {
++    id: "p2",
++    prompt: "Parolni kuchli qiladigan eng muhim narsa nima?",
++    options: ["Uzunligi", "Ismingiz bo'lishi", "Tug'ilgan yilingiz", "Faqat raqamlardan iboratligi"],
++    answer: "Uzunligi",
++    explanation: "Har bir qo'shimcha belgi buzish vaqtini o'nlab marta oshiradi. 16 belgili ibora 8 belgili «murakkab» paroldan ancha kuchli.",
++    level: 1,
++  },
++  {
++    id: "p3",
++    prompt: "Do'stingiz parolingizni so'radi. Nima qilasiz?",
++    options: ["Bermayman — parol faqat meniki", "Beraman, u do'stim", "Yarmini aytaman", "Qog'ozga yozib beraman"],
++    answer: "Bermayman — parol faqat meniki",
++    explanation: "Parol — tish cho'tkasidek: faqat sizniki. Do'stlik o'zgarishi mumkin, hisobingiz esa xavf ostida qoladi.",
++    level: 1,
++  },
++  {
++    id: "p4",
++    prompt: "Hamma saytlarda bitta parol ishlatsa nima bo'ladi?",
++    options: [
++      "Bitta sayt buzilsa, hamma hisoblar xavf ostida qoladi",
++      "Hech narsa, bu qulay",
++      "Saytlar tezroq ochiladi",
++      "Parol kuchliroq bo'ladi",
++    ],
++    answer: "Bitta sayt buzilsa, hamma hisoblar xavf ostida qoladi",
++    explanation: "Buzg'unchilar o'g'irlangan parolni boshqa saytlarda ham sinab ko'radi. Har sayt uchun alohida parol yoki parol menejeri ishlating.",
++    level: 2,
++  },
++  {
++    id: "p5",
++    prompt: "Ikki bosqichli tasdiqlash (2FA) nima?",
++    options: [
++      "Paroldan tashqari telefonga kelgan kod ham so'raladi",
++      "Parolni ikki marta yozish",
++      "Ikkita hisob ochish",
++      "Ikki kishi bitta paroldan foydalanishi",
++    ],
++    answer: "Paroldan tashqari telefonga kelgan kod ham so'raladi",
++    explanation: "Parol o'g'irlansa ham, buzg'unchida telefoningiz yo'q — kira olmaydi. Muhim hisoblarda 2FA ni yoqing.",
++    level: 2,
++  },
++  {
++    id: "p6",
++    prompt: "«Parol-ibora» (passphrase) qanday bo'ladi?",
++    options: ["Olma-Velosiped-Bulut-42", "a1b2c3", "Parol123", "Qwerty!"],
++    answer: "Olma-Velosiped-Bulut-42",
++    explanation: "Bir nechta tasodifiy so'z — eslab qolish oson, buzish esa juda qiyin, chunki uzun.",
++    level: 2,
++  },
++  {
++    id: "p7",
++    prompt: "Kompyuter bir soniyada qancha parolni sinab ko'rishi mumkin?",
++    options: ["Milliardlab", "Bitta", "O'nta", "Yuzta"],
++    answer: "Milliardlab",
++    explanation: "Zamonaviy videokartalar soniyasiga milliardlab variant sinaydi. Shuning uchun 6–8 belgili parol bir necha daqiqada topiladi.",
++    level: 3,
++  },
++  {
++    id: "p8",
++    prompt: "Sizga «Parolingizni tasdiqlang» degan havola keldi. To'g'ri yo'l?",
++    options: [
++      "Havolani bosmayman, saytga o'zim manzilni yozib kiraman",
++      "Havolani bosib parolni yozaman",
++      "Javob yozib parolni yuboraman",
++      "Do'stlarimga yuboraman",
++    ],
++    answer: "Havolani bosmayman, saytga o'zim manzilni yozib kiraman",
++    explanation: "Bu fishing — firibgarlik usuli. Haqiqiy xizmatlar parolni xat orqali so'ramaydi.",
++    level: 2,
++  },
++  {
++    id: "p9",
++    prompt: "Qaysi ma'lumotni parolga qo'shish xavfli?",
++    options: ["Tug'ilgan sana va ism", "Tasodifiy so'z", "Belgi (!, #)", "Katta harf"],
++    answer: "Tug'ilgan sana va ism",
++    explanation: "Ism, sana, uy hayvoni nomi — ijtimoiy tarmoqdan oson topiladi. Buzg'unchi ularni birinchi sinaydi.",
++    level: 1,
++  },
++  {
++    id: "p10",
++    prompt: "Parol menejeri nima?",
++    options: [
++      "Barcha parollarni shifrlab saqlaydigan dastur",
++      "Parollarni do'stlarga yuboradigan dastur",
++      "Parolni ovoz chiqarib o'qiydigan dastur",
++      "Parolni olib tashlaydigan dastur",
++    ],
++    answer: "Barcha parollarni shifrlab saqlaydigan dastur",
++    explanation: "Bitta kuchli asosiy parolni eslaysiz, qolganini menejer yaratadi va saqlaydi (masalan, Bitwarden, brauzer menejeri).",
++    level: 3,
++  },
++];
+diff --git a/src/lib/practice/record.ts b/src/lib/practice/record.ts
+new file mode 100644
+index 0000000..35e1be8
+--- /dev/null
++++ b/src/lib/practice/record.ts
+@@ -0,0 +1,27 @@
++/**
++ * Mashq rekordlari — brauzerda saqlanadi (`gettalim.mashq.<kalit>`).
++ * Mashqlar ro'yxatidagi «Rekord 80%» belgisi ham shu kalitlardan o'qiladi.
++ */
++
++export const recordKey = (id: string) => `gettalim.mashq.${id}`;
++
++export function readRecord(id: string): number {
++  try {
++    const n = Number(localStorage.getItem(recordKey(id)));
++    return Number.isFinite(n) && n > 0 ? n : 0;
++  } catch {
++    return 0;
++  }
++}
++
++/** Yangi rekord bo'lsa saqlaydi va `true` qaytaradi. */
++export function saveRecord(id: string, value: number): boolean {
++  const v = Math.round(value);
++  if (v <= readRecord(id)) return false;
++  try {
++    localStorage.setItem(recordKey(id), String(v));
++  } catch {
++    /* xotira yopiq — e'tiborsiz */
++  }
++  return true;
++}
+diff --git a/src/lib/practice/registry.ts b/src/lib/practice/registry.ts
+index 23a6bab..d1e191a 100644
+--- a/src/lib/practice/registry.ts
++++ b/src/lib/practice/registry.ts
+@@ -12,7 +12,12 @@ export type PracticeId =
+   | "fishing"
+   | "qismlar"
+   | "excel"
+-  | "klaviatura";
++  | "klaviatura"
++  | "internet"
++  | "parol"
++  | "fayllar"
++  | "mantiq"
++  | "olchov";
+ 
+ export type PracticeStatus = "ready" | "planned";
+ 
+@@ -34,9 +39,86 @@ export interface PracticeDef {
+    * bo'lib ko'rinadi — bola o'z o'sishini ro'yxatdanoq ko'radi.
+    */
+   recordKey?: string;
++  /** Ro'yxatda «Yangi» belgisi bilan ko'rinadi. */
++  yangi?: boolean;
+ }
+ 
+ export const PRACTICES: PracticeDef[] = [
++  {
++    id: "internet",
++    slug: "internet",
++    recordKey: "gettalim.mashq.mashq-internet",
++    nomi: "Internet sayohati",
++    shior: "Sahifa sizgacha qanday yetib keladi",
++    tavsif:
++      "3D shaharchada paket yo'lga chiqadi: router, provayder, DNS, server va qaytish. Har qadam tushuntiriladi, keyin bosqichlarni tartiblaysiz.",
++    ikonka: "🌐",
++    rang: "#1f6fd0",
++    grades: "5–11",
++    minutes: "10–15",
++    status: "ready",
++    yangi: true,
++  },
++  {
++    id: "parol",
++    slug: "parol",
++    recordKey: "gettalim.mashq.mashq-parol",
++    nomi: "Parol qal'asi",
++    shior: "Kuchli parol — baland qal'a",
++    tavsif:
++      "Parol yozing — 3D qal'a minoralari ko'tariladi va buzish vaqti ko'rinadi. Topshiriqlar va «Qaysi biri kuchliroq?» bellashuvi.",
++    ikonka: "🏰",
++    rang: "#7a3fd0",
++    grades: "4–11",
++    minutes: "10–15",
++    status: "ready",
++    yangi: true,
++  },
++  {
++    id: "fayllar",
++    slug: "fayllar",
++    recordKey: "gettalim.mashq.mashq-fayllar",
++    nomi: "Fayl saralash",
++    shior: ".mp4, .pdf, .zip — qaysi papkaga?",
++    tavsif:
++      "Uchib kelayotgan fayllarni vaqt tugaguncha to'g'ri 3D papkaga tashlang. Ketma-ket to'g'ri javob — ochko ko'paytiruvchi.",
++    ikonka: "🗂️",
++    rang: "#e07a1f",
++    grades: "3–9",
++    minutes: "5–10",
++    status: "ready",
++    yangi: true,
++  },
++  {
++    id: "mantiq",
++    slug: "mantiq",
++    recordKey: "gettalim.mashq.mashq-mantiq",
++    nomi: "Mantiqiy elementlar",
++    shior: "VA, YOKI, EMAS, XOR",
++    tavsif:
++      "3D kalitlarni bosing — simlar yonadi, chiroq yonadi. Haqiqat jadvali va hayotiy misollar, keyin 10 ta jumboq.",
++    ikonka: "💡",
++    rang: "#0f9b8e",
++    grades: "7–11",
++    minutes: "15–20",
++    status: "ready",
++    yangi: true,
++  },
++  {
++    id: "olchov",
++    slug: "olchov",
++    recordKey: "gettalim.mashq.mashq-olchov",
++    nomi: "Bit va baytlar",
++    shior: "Bit → Bayt → KB → MB → GB → TB",
++    tavsif:
++      "Birliklar 3D zinapoyasi va kundalik misollar: harf, qo'shiq, film. Keyin «Qaysi biri katta?» tezkor o'yini.",
++    ikonka: "📦",
++    rang: "#d2402f",
++    grades: "5–9",
++    minutes: "10–15",
++    status: "ready",
++    yangi: true,
++  },
+   {
+     id: "algoritm",
+     slug: "algoritm",
+-- 
+2.43.0
+
