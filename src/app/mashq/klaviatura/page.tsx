@@ -117,6 +117,17 @@ export default function KlaviaturaPage() {
           Har dars boshida 3–5 daqiqa. Ekranga qarab yozing — klaviaturaga emas.
         </p>
 
+        <Link
+          href="/yozish"
+          className="mt-4 flex items-center gap-3 rounded-xl2 border-2 border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-950 transition hover:bg-indigo-100"
+        >
+          <span className="text-2xl">🏝️</span>
+          <span className="flex-1">
+            Boshidan, o'yin orqali o'rganmoqchimisiz? <b>Yozish akademiyasi</b> — 15 bosqich, 3D xarita.
+          </span>
+          <span className="font-extrabold">→</span>
+        </Link>
+
         {/* Bosqichlar */}
         <div className="mt-5 flex flex-wrap gap-2">
           {TYPING_LEVELS.map((item, i) => {

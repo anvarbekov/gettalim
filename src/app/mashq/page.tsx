@@ -48,6 +48,23 @@ export default function MashqPage() {
           Har biri 10–15 daqiqaga mo'ljallangan, ya'ni darsning istalgan qismiga sig'adi.
         </p>
 
+        <Link
+          href="/yozish"
+          className="group mt-6 flex items-center gap-4 overflow-hidden rounded-xl2 bg-gradient-to-r from-sky-600 via-indigo-600 to-fuchsia-600 p-5 text-white shadow-lift transition hover:-translate-y-0.5"
+        >
+          <span className="fx-float text-5xl" aria-hidden>
+            ⌨️
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-extrabold uppercase tracking-widest text-white/80">✨ Yangi · 3D · 15 bosqich</span>
+            <span className="block text-xl font-extrabold sm:text-2xl">Yozish akademiyasi</span>
+            <span className="block text-sm text-white/85">
+              O'n barmoq usuli: sharlar, meteoritlar, poyga, seyflar va chempionat — tez va xatosiz yozishni o'yin orqali o'rganing.
+            </span>
+          </span>
+          <span className="hidden shrink-0 rounded-xl bg-white/20 px-4 py-2 font-extrabold transition group-hover:bg-white/30 sm:block">Boshlash →</span>
+        </Link>
+
         <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {PRACTICES.map((item) => {
             const ready = item.status === "ready";

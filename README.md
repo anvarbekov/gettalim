@@ -1883,3 +1883,23 @@ Har birida:
 - **Test** (`/mashq/<nom>/test`) — 10–12 savol, javobdan keyin tushuntirish, rekord kartada ko'rinadi;
 - **Musobaqa** — savollar paketi sifatida arqon tortish, poyga, savol yomg'iri va uy vazifasida ishlaydi
   (Savollar bazasida «Informatika va AT» bo'limida).
+
+## Bosqich 20: Yozish akademiyasi — 15 bosqich, 3D
+
+`/yozish` — o'n barmoq usulida tez va xatosiz yozishni o'yin orqali o'rgatadigan alohida bo'lim
+(tepadagi menyuda «Yozish»).
+
+- **3D xarita (Three.js):** 15 ta uchib yuruvchi orol, kamera tanlangan bosqichga GSAP bilan uchadi.
+  Orolni bosing yoki ← → tugmalari, Enter — boshlash. WebGL bo'lmasa ro'yxat ishlaydi.
+- **6 xil o'yin:** 🔨 Tugma ovi (klaviaturada hamster), 🎈 Sharlar, ☄️ Kosmik qalqon (3 jon),
+  🏎️ So'z poygasi (robotga qarshi), 🔐 Seyf ochish (raqamlar), 📜 Matn / kod / 60 soniyalik chempionat.
+- **Bosqichlar:** F J → A S D → K L ; → G H → E I → R U → yuqori qator → pastki qator →
+  O' G' SH CH NG → katta harflar → raqamlar → tezlik poygasi → tinish belgilari va maqollar →
+  dasturchi belgilari → chempionat.
+- Har bosqichda: yangi tugmalar va qaysi barmoq bosishi, rangli 3D klaviatura (keyingi tugma yonadi),
+  1–3 yulduz (aniqlik va WPM bo'yicha). Keyingi bosqich 1 yulduzdan keyin ochiladi.
+- Yangi yulduz uchun XP beriladi (hisobga kirgan o'quvchiga). Natijalar brauzerda saqlanadi.
+
+**Tezlik:** Three.js faqat xarita ochilganda alohida yuklanadi — boshqa sahifalar og'irlashmaydi.
+Xarita ko'rinmasa yoki tab yashirin bo'lsa chizish to'xtaydi, piksel zichligi cheklangan, chiqishda
+xotira tozalanadi. O'yinlarda faqat transform animatsiyalari (GSAP).

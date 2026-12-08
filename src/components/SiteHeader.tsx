@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, Clapperboard, Dumbbell, Layers, MessagesSquare, Play, Trophy, UserRound } from "lucide-react";
+import { ChevronDown, Clapperboard, Dumbbell, Keyboard, Layers, MessagesSquare, Play, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useI18n } from "@/components/providers";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -69,6 +69,7 @@ export function SiteHeader() {
 
   const links = [
     { href: "/mashq", label: "Mashqlar", icon: Dumbbell },
+    { href: "/yozish", label: "Yozish", icon: Keyboard },
     // Savollar bazasi — o'qituvchi asbobi. O'quvchiga ko'rsatilmaydi,
     // aks holda barcha fanlar va to'g'ri javoblar ochilib qoladi.
     ...(isStudent ? [] : [{ href: "/packs", label: t("nav.packs"), icon: Layers }]),

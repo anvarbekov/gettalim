@@ -1,6 +1,6 @@
 {
   "name": "gettalim",
-  "version": "6.7.0",
+  "version": "6.8.0",
   "private": true,
   "description": "Arqon tortish — 2 jamoali interaktiv o'quv o'yini (istalgan fan uchun)",
   "scripts": {
@@ -21,7 +21,8 @@
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.5.2"
+    "tailwind-merge": "^2.5.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.6.4",
@@ -29,6 +30,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.187.0",
     "autoprefixer": "^10.4.20",
     "daisyui": "^4.12.12",
     "eslint": "^8.57.1",
